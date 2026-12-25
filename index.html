@@ -78,5 +78,15 @@
 </main>
 <footer><strong>TAG TAKAL</strong><span data-i18n="footer">Independent local pilot concept. Not yet a live transport service.</span></footer>
 <script src="app.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.log("Service worker:", error));
+  });
+}
+</script>
+
 </body>
 </html>
