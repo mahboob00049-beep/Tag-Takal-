@@ -59,7 +59,10 @@
       <label><span data-i18n="fullName">Full name</span><input name="name" required maxlength="60"></label>
       <label><span data-i18n="mobile">Mobile number</span><input name="phone" required inputmode="tel" maxlength="20"></label>
       <label><span data-i18n="area">Operating area</span><select name="area"><option>Wari</option><option>Dir City</option><option>Timergara</option><option>Other</option></select></label>
-      <label><span data-i18n="vehicle">Vehicle type</span><select name="vehicle"><option>Motorcycle</option><option>Bicycle</option></select></label>
+      <label><span data-i18n="vehicle">Vehicle type</span><select name="vehicle">
+  <option>Motorcycle</option>
+  <option>Taxi</option>
+</select></label>
       <label><span data-i18n="availability">Availability</span><select name="availability"><option>Available</option><option>Unavailable</option></select></label>
       <button class="primary" type="submit" data-i18n="register">Register interest</button>
       <p class="notice" data-i18n="privacyNotice">Do not submit CNIC images, licence photos or sensitive documents through this demo.</p>
@@ -92,7 +95,7 @@ if ("serviceWorker" in navigator) {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://cqkuajphlceacpnziwbw.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://cqkuajphlceacpnziwbw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R3AHOVHh-O9RZGxef8q9oQ_LNkDUYcn";
 
 const supabaseClient = supabase.createClient(
