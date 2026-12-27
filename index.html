@@ -80,7 +80,33 @@
   </section>
 </main>
 <footer><strong>TAG TAKAL</strong><span data-i18n="footer">Independent local pilot concept. Not yet a live transport service.</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://cqkuajphlceacpnziwbw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_R3AHOVHh-O9RZGxef8q9oQ_LNkDUYcn";
+
+window.supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("TAG TAKAL Supabase client initialized!");
+</script>
+
 <script src="app.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.log("Service worker:", error));
+  });
+}
+</script>
+
+</body>
+</html>
 
 <script>
 if ("serviceWorker" in navigator) {
