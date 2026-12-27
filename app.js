@@ -431,6 +431,7 @@ function displayRecords(container, entries, title) {
   });
 }
 // Admin: Load pending rider registrations
+// Admin: Load and approve pending riders
 async function loadAdminRiders() {
   const container = document.getElementById("adminRiders");
 
@@ -452,7 +453,48 @@ async function loadAdminRiders() {
     return;
   }
 
-  displayRecords(container, data, "Pending rider");
+  container.replaceChildren();
+
+  if (!data || data.length === 0) {
+    container.textContent = "No pending rider registrations.";
+    return;
+  }
+
+  data.forEach((rider) => {
+    const card = el("div", "card");
+
+    card.appendChild(el("h3", "", rider.full_name));
+    card.appendChild(el("p", "", "Phone: " + rider.phone));
+    card.appendChild(el("p", "", "Area: " + rider.area));
+    card.appendChild(el("p", "", "Vehicle: " + rider.vehicle_type));
+
+    const approve = el("button", "primary", "Approve rider");
+    approve.type = "button";
+
+    approve.addEventListener("click", async () => {
+      if (!confirm("Approve " + rider.full_name + "?")) return;
+
+      approve.disabled = true;
+
+      const { error: updateError } = await db
+        .from("riders")
+        .update({ approved: true })
+        .eq("id", rider.id)
+        .eq("approved", false);
+
+      if (updateError) {
+        alert("Approval failed: " + updateError.message);
+        approve.disabled = false;
+        return;
+      }
+
+      alert("Rider approved successfully!");
+      await loadAdminRiders();
+    });
+
+    card.appendChild(approve);
+    container.appendChild(card);
+  });
 }
 // Customer bookings
 async function loadMyBookings() {
