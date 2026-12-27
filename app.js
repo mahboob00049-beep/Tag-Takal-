@@ -430,7 +430,30 @@ function displayRecords(container, entries, title) {
     container.appendChild(card);
   });
 }
+// Admin: Load pending rider registrations
+async function loadAdminRiders() {
+  const container = document.getElementById("adminRiders");
 
+  if (!currentUser || currentProfile?.role !== "admin") {
+    container.textContent = "Administrator access required.";
+    return;
+  }
+
+  container.textContent = "Loading pending riders...";
+
+  const { data, error } = await db
+    .from("riders")
+    .select("id, full_name, phone, area, vehicle_type, available, approved, created_at")
+    .eq("approved", false)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Unable to load riders: " + error.message;
+    return;
+  }
+
+  displayRecords(container, data, "Pending rider");
+}
 // Customer bookings
 async function loadMyBookings() {
   if (!currentUser) return;
