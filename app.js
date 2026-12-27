@@ -565,10 +565,19 @@ document.querySelectorAll(".service").forEach((button) => {
   });
 });
 
-// Navigation
+// Secure tab navigation
 document.querySelectorAll(".tab").forEach((button) => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     const target = button.dataset.tab;
+
+    if (target === "admin") {
+      if (!currentUser || !currentProfile || currentProfile.role !== "admin") {
+        alert("Access denied. Administrator login required.");
+        return;
+      }
+
+      await loadAdminRiders();
+    }
 
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.classList.toggle("active", tab === button);
@@ -578,26 +587,4 @@ document.querySelectorAll(".tab").forEach((button) => {
       panel.classList.toggle("active", panel.id === target);
     });
   });
-});
-
-// Remove local demo clearing; it must not delete live database records.
-const clearButton = document.getElementById("clearData");
-
-if (clearButton) {
-  clearButton.hidden = true;
-}
-
-// Restore login session when page opens
-showLoggedOut();
-
-db.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    setTimeout(() => loadSession(), 0);
-  } else if (event === "SIGNED_OUT") {
-    showLoggedOut();
-  }
-});
-
-loadSession().catch((error) => {
-  setAuthMessage("Account loading error: " + error.message);
 });
