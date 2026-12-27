@@ -259,23 +259,35 @@ verifyButton.addEventListener("click", async () => {
   }
 });
 
-// Login
+// Login — email or phone
 loginButton.addEventListener("click", async () => {
-  const phone = normalizePhone(phoneInput.value);
+  const identifier = phoneInput.value.trim();
   const password = passwordInput.value;
 
-  if (!phone || !password) {
-    setAuthMessage("Enter your mobile number and password.");
+  if (!identifier || !password) {
+    setAuthMessage("Enter your email or mobile number and password.");
     return;
   }
 
   loginButton.disabled = true;
 
   try {
-    const { error } = await db.auth.signInWithPassword({
-      phone,
-      password
-    });
+    const credentials = identifier.includes("@")
+      ? { email: identifier.toLowerCase(), password }
+      : { phone: normalizePhone(identifier), password };
+
+    const { error } = await db.auth.signInWithPassword(credentials);
+
+    if (error) throw error;
+
+    await loadSession();
+    setAuthMessage("Welcome back to TAG TAKAL.");
+  } catch (error) {
+    setAuthMessage("Login error: " + error.message);
+  } finally {
+    loginButton.disabled = false;
+  }
+});
 
     if (error) throw error;
 
@@ -643,7 +655,12 @@ document.querySelectorAll(".tab").forEach((button) => {
 
       await loadAdminRiders();
     }
-
+const phoneInput = addAuthField(
+  "Email or mobile number",
+  "phone",
+  "text",
+  "Enter email or mobile number"
+);
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.classList.toggle("active", tab === button);
     });
