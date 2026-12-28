@@ -273,8 +273,14 @@ loginButton.addEventListener("click", async () => {
 
   try {
     const credentials = identifier.includes("@")
-      ? { email: identifier.toLowerCase(), password }
-      : { phone: normalizePhone(identifier), password };
+      ? {
+          email: identifier.toLowerCase(),
+          password
+        }
+      : {
+          phone: normalizePhone(identifier),
+          password
+        };
 
     const { error } = await db.auth.signInWithPassword(credentials);
 
@@ -288,18 +294,6 @@ loginButton.addEventListener("click", async () => {
     loginButton.disabled = false;
   }
 });
-
-    if (error) throw error;
-
-    await loadSession();
-    setAuthMessage("Welcome back to TAG TAKAL.");
-  } catch (error) {
-    setAuthMessage("Login error: " + error.message);
-  } finally {
-    loginButton.disabled = false;
-  }
-});
-
 // Logout
 logoutButton.addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
@@ -655,12 +649,8 @@ document.querySelectorAll(".tab").forEach((button) => {
 
       await loadAdminRiders();
     }
-const phoneInput = addAuthField(
-  "Email or mobile number",
-  "phone",
-  "text",
-  "Enter email or mobile number"
-);
+
+
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.classList.toggle("active", tab === button);
     });
@@ -669,4 +659,9 @@ const phoneInput = addAuthField(
       panel.classList.toggle("active", panel.id === target);
     });
   });
+});
+// Initialize TAG TAKAL application
+loadSession().catch((error) => {
+  console.error("TAG TAKAL initialization error:", error);
+  setAuthMessage("Unable to load your account: " + error.message);
 });
