@@ -1,35 +1,54 @@
 "use strict";
 
-// TAG TAKAL — Supabase-connected application
+// ==========================================
+// TAG TAKAL — MAIN APPLICATION
+// PART 1: AUTHENTICATION
+// ==========================================
 
 const db = window.supabaseClient;
 
 if (!db) {
-  alert("Connection error. Please refresh TAG TAKAL.");
-  throw new Error("Supabase client not initialized");
+  throw new Error("Supabase client not initialized.");
 }
 
+// DOM ELEMENTS
 const bookingForm = document.getElementById("bookingForm");
 const riderForm = document.getElementById("riderForm");
+
+const customerRequests = document.getElementById("customerRequests");
+const riderRequests = document.getElementById("riderRequests");
+const adminBookings = document.getElementById("adminBookings");
+const adminRiders = document.getElementById("adminRiders");
+
+const bookingCount = document.getElementById("bookingCount");
+const riderCount = document.getElementById("riderCount");
 
 let selectedService = "ride";
 let currentUser = null;
 let currentProfile = null;
 
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
+
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
+
   return node;
 }
 
 function message(container, text) {
   let notice = container.querySelector(".form-message");
+
   if (!notice) {
     notice = el("p", "form-message");
     notice.setAttribute("role", "status");
     container.appendChild(notice);
   }
+
   notice.textContent = text;
 }
 
@@ -45,12 +64,30 @@ function normalizePhone(value) {
   return phone;
 }
 
-// Authentication interface
+function isAdmin() {
+  return Boolean(
+    currentUser &&
+    currentProfile &&
+    currentProfile.role === "admin"
+  );
+}
+
+function formatDate(value) {
+  if (!value) return "Not available";
+
+  return new Date(value).toLocaleString();
+}
+
+// ==========================================
+// AUTHENTICATION INTERFACE
+// ==========================================
+
 const authPanel = el("section", "card");
 authPanel.id = "authPanel";
 authPanel.style.margin = "20px 0";
 
 const authHeading = el("h2", "", "Account access");
+
 authPanel.appendChild(authHeading);
 
 const authForm = el("form");
@@ -58,19 +95,27 @@ authForm.id = "authForm";
 
 function addAuthField(labelText, name, type, placeholder) {
   const label = el("label");
+
   label.appendChild(el("span", "", labelText));
 
   const input = document.createElement("input");
+
   input.name = name;
   input.type = type;
   input.placeholder = placeholder;
   input.required = true;
 
-  if (name === "phone") input.inputMode = "tel";
-  if (name === "password") input.minLength = 8;
+  if (name === "phone") {
+    input.inputMode = "tel";
+  }
+
+  if (name === "password") {
+    input.minLength = 8;
+  }
 
   label.appendChild(input);
   authForm.appendChild(label);
+
   return input;
 }
 
@@ -82,17 +127,17 @@ const fullNameInput = addAuthField(
 );
 
 const phoneInput = addAuthField(
-  "Mobile number",
+  "Mobile number or email",
   "phone",
-  "tel",
-  "03xx xxxxxxx"
+  "text",
+  "03xx xxxxxxx or email"
 );
 
 const passwordInput = addAuthField(
   "Password (minimum 8 characters)",
   "password",
   "password",
-  "Create or enter password"
+  "Enter password"
 );
 
 const otpInput = addAuthField(
@@ -101,6 +146,7 @@ const otpInput = addAuthField(
   "text",
   "Enter OTP"
 );
+
 otpInput.inputMode = "numeric";
 otpInput.maxLength = 6;
 otpInput.hidden = true;
@@ -109,17 +155,16 @@ const authMessage = el("p", "form-message");
 authMessage.setAttribute("role", "status");
 
 const registerButton = el("button", "primary", "Create account");
-registerButton.type = "button";
-
 const loginButton = el("button", "primary", "Log in");
-loginButton.type = "button";
-
 const verifyButton = el("button", "primary", "Verify phone");
-verifyButton.type = "button";
-verifyButton.hidden = true;
-
 const logoutButton = el("button", "danger", "Log out");
+
+registerButton.type = "button";
+loginButton.type = "button";
+verifyButton.type = "button";
 logoutButton.type = "button";
+
+verifyButton.hidden = true;
 logoutButton.hidden = true;
 
 authForm.append(
@@ -134,18 +179,30 @@ authPanel.appendChild(authForm);
 
 const main = document.querySelector("main");
 const hero = main.querySelector(".hero");
+
 hero.insertAdjacentElement("afterend", authPanel);
+
+// ==========================================
+// AUTHENTICATION MESSAGES
+// ==========================================
 
 function setAuthMessage(text) {
   authMessage.textContent = text;
 }
+
+// ==========================================
+// LOGGED-OUT DISPLAY
+// ==========================================
 
 function showLoggedOut() {
   currentUser = null;
   currentProfile = null;
 
   authHeading.textContent = "Create an account or log in";
+
   fullNameInput.parentElement.hidden = false;
+  passwordInput.parentElement.hidden = false;
+
   passwordInput.value = "";
   otpInput.hidden = true;
 
@@ -157,21 +214,45 @@ function showLoggedOut() {
   bookingForm.hidden = true;
   riderForm.hidden = true;
 
-  document.getElementById("customerRequests").textContent =
+  customerRequests.textContent =
     "Log in to view your requests.";
 
-  document.getElementById("riderRequests").textContent =
+  riderRequests.textContent =
     "Log in to access the rider portal.";
 
-  setAuthMessage("Register or log in using your mobile number.");
+  setAuthMessage(
+    "Register or log in using your mobile number."
+  );
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle(
+      "active",
+      tab.dataset.tab === "customer"
+    );
+  });
+
+  document.querySelectorAll(".panel").forEach(panel => {
+    panel.classList.toggle(
+      "active",
+      panel.id === "customer"
+    );
+  });
 }
+
+// ==========================================
+// LOGGED-IN DISPLAY
+// ==========================================
 
 function showLoggedIn() {
   authHeading.textContent =
-    "Logged in: " + (currentProfile?.full_name || currentUser.phone);
+    "Logged in: " +
+    (currentProfile.full_name ||
+     currentUser.phone ||
+     currentUser.email);
 
   fullNameInput.parentElement.hidden = true;
   passwordInput.parentElement.hidden = true;
+
   otpInput.hidden = true;
 
   registerButton.hidden = true;
@@ -183,21 +264,36 @@ function showLoggedIn() {
   riderForm.hidden = false;
 
   setAuthMessage("Your TAG TAKAL account is active.");
+
   loadMyBookings();
   loadMyRider();
   loadPendingBookings();
 }
 
-// Register
+// ==========================================
+// REGISTER ACCOUNT
+// ==========================================
+
 registerButton.addEventListener("click", async () => {
   const name = fullNameInput.value.trim();
-  const phone = normalizePhone(phoneInput.value);
+  const identifier = phoneInput.value.trim();
   const password = passwordInput.value;
 
-  if (!name || !phone || password.length < 8) {
-    setAuthMessage("Enter your name, valid phone number and password of at least 8 characters.");
+  if (!name || !identifier || password.length < 8) {
+    setAuthMessage(
+      "Enter your name, valid phone number and password of at least 8 characters."
+    );
     return;
   }
+
+  if (identifier.includes("@")) {
+    setAuthMessage(
+      "Registration currently requires a mobile number."
+    );
+    return;
+  }
+
+  const phone = normalizePhone(identifier);
 
   registerButton.disabled = true;
 
@@ -206,7 +302,9 @@ registerButton.addEventListener("click", async () => {
       phone,
       password,
       options: {
-        data: { full_name: name }
+        data: {
+          full_name: name
+        }
       }
     });
 
@@ -214,22 +312,35 @@ registerButton.addEventListener("click", async () => {
 
     if (data.session) {
       await loadSession();
+
       setAuthMessage("Registration successful.");
+
     } else {
       otpInput.hidden = false;
       verifyButton.hidden = false;
+
       registerButton.hidden = true;
       loginButton.hidden = true;
-      setAuthMessage("Account created. Enter the OTP configured in Supabase.");
+
+      setAuthMessage(
+        "Account created. Enter the SMS verification code."
+      );
     }
+
   } catch (error) {
-    setAuthMessage("Registration error: " + error.message);
+    setAuthMessage(
+      "Registration error: " + error.message
+    );
+
   } finally {
     registerButton.disabled = false;
   }
 });
 
-// Verify phone
+// ==========================================
+// VERIFY PHONE
+// ==========================================
+
 verifyButton.addEventListener("click", async () => {
   const phone = normalizePhone(phoneInput.value);
   const token = otpInput.value.trim();
@@ -251,21 +362,31 @@ verifyButton.addEventListener("click", async () => {
     if (error) throw error;
 
     await loadSession();
+
     setAuthMessage("Phone verified successfully.");
+
   } catch (error) {
-    setAuthMessage("Verification error: " + error.message);
+    setAuthMessage(
+      "Verification error: " + error.message
+    );
+
   } finally {
     verifyButton.disabled = false;
   }
 });
 
-// Login — email or phone
+// ==========================================
+// LOGIN
+// ==========================================
+
 loginButton.addEventListener("click", async () => {
   const identifier = phoneInput.value.trim();
   const password = passwordInput.value;
 
   if (!identifier || !password) {
-    setAuthMessage("Enter your email or mobile number and password.");
+    setAuthMessage(
+      "Enter your email or mobile number and password."
+    );
     return;
   }
 
@@ -282,32 +403,64 @@ loginButton.addEventListener("click", async () => {
           password
         };
 
-    const { error } = await db.auth.signInWithPassword(credentials);
+    const { error } = await db.auth.signInWithPassword(
+      credentials
+    );
 
     if (error) throw error;
 
     await loadSession();
+
     setAuthMessage("Welcome back to TAG TAKAL.");
+
   } catch (error) {
-    setAuthMessage("Login error: " + error.message);
+    setAuthMessage(
+      "Login error: " + error.message
+    );
+
   } finally {
     loginButton.disabled = false;
   }
 });
-// Logout
-logoutButton.addEventListener("click", async () => {
-  const { error } = await db.auth.signOut();
 
-  if (error) {
-    setAuthMessage(error.message);
+// ==========================================
+// LOGOUT
+// ==========================================
+
+logoutButton.addEventListener("click", async () => {
+  logoutButton.disabled = true;
+
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    showLoggedOut();
+
+  } catch (error) {
+    setAuthMessage(
+      "Logout error: " + error.message
+    );
+
+  } finally {
+    logoutButton.disabled = false;
+  }
+});
+
+// ==========================================
+// LOAD USER SESSION AND PROFILE
+// ==========================================
+
+async function loadSession() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) throw error;
+
+  if (!data.session) {
+    showLoggedOut();
     return;
   }
 
-  showLoggedOut();
-});
-
-// Load user profile
-async function loadSession() {
   const { data: authData, error: authError } =
     await db.auth.getUser();
 
@@ -320,348 +473,678 @@ async function loadSession() {
     return;
   }
 
-  const { data, error } = await db
+  const { data: profile, error: profileError } = await db
     .from("profiles")
     .select("id, full_name, phone, role")
     .eq("id", currentUser.id)
     .maybeSingle();
 
-  if (error) throw error;
+  if (profileError) throw profileError;
 
-  currentProfile = data;
+  if (!profile) {
+    currentProfile = null;
 
-  if (!currentProfile) {
-    setAuthMessage("Your profile is not ready. Please contact the administrator.");
+    bookingForm.hidden = true;
+    riderForm.hidden = true;
+
+    setAuthMessage(
+      "Your profile is not ready. Contact the administrator."
+    );
+
     return;
   }
+
+  currentProfile = profile;
 
   showLoggedIn();
 }
+// ==========================================
+// PART 2: CUSTOMER BOOKINGS & RIDER REGISTRATION
+// ==========================================
 
-// Customer booking
-bookingForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+// ==========================================
+// INITIALIZE AUTHENTICATION SESSION
+// ==========================================
 
-  if (!currentUser) {
-    message(bookingForm, "Please log in first.");
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    showLoggedOut();
     return;
   }
 
-  const form = new FormData(bookingForm);
+  if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+    setTimeout(() => {
+      loadSession().catch(error => {
+        console.error("Session error:", error);
+      });
+    }, 0);
+  }
+});
 
-  const booking = {
-    customer_id: currentUser.id,
-    service_type: selectedService,
-    customer_name: String(form.get("name")).trim(),
-    customer_phone: normalizePhone(String(form.get("phone"))),
-    pickup_location: String(form.get("pickup")).trim(),
-    destination: String(form.get("destination")).trim(),
-    details: String(form.get("details") || "").trim(),
-    status: "pending"
-  };
+// ==========================================
+// CUSTOMER BOOKING SERVICE
+// ==========================================
+
+const serviceSelector = document.getElementById("serviceType");
+
+if (serviceSelector) {
+  serviceSelector.addEventListener("change", () => {
+    selectedService = serviceSelector.value;
+  });
+}
+
+if (bookingForm) {
+  bookingForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!currentUser || !currentProfile) {
+      message(bookingForm, "Please log in first.");
+      return;
+    }
+
+    const formData = new FormData(bookingForm);
+
+    const pickup = String(
+      formData.get("pickup") || ""
+    ).trim();
+
+    const destination = String(
+      formData.get("destination") || ""
+    ).trim();
+
+    const details = String(
+      formData.get("details") || ""
+    ).trim();
+
+    const phone = String(
+      formData.get("phone") || currentProfile.phone || ""
+    ).trim();
+
+    if (!pickup || !destination) {
+      message(
+        bookingForm,
+        "Enter your pickup and destination."
+      );
+      return;
+    }
+
+    const submitButton = bookingForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      const { data, error } = await db
+        .from("bookings")
+        .insert({
+          customer_id: currentUser.id,
+          service_type: selectedService,
+          pickup_location: pickup,
+          destination: destination,
+          details: details,
+          phone: phone,
+          status: "pending"
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      message(
+        bookingForm,
+        "Your request has been submitted successfully!"
+      );
+
+      bookingForm.reset();
+
+      await loadMyBookings();
+      await loadPendingBookings();
+
+    } catch (error) {
+      console.error("Booking error:", error);
+
+      message(
+        bookingForm,
+        "Booking error: " + error.message
+      );
+
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
+
+// ==========================================
+// RIDER REGISTRATION
+// ==========================================
+
+if (riderForm) {
+  riderForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!currentUser || !currentProfile) {
+      message(riderForm, "Please log in first.");
+      return;
+    }
+
+    const formData = new FormData(riderForm);
+
+    const vehicleType = String(
+      formData.get("vehicle_type") || ""
+    ).trim().toLowerCase();
+
+    const vehicleNumber = String(
+      formData.get("vehicle_number") || ""
+    ).trim();
+
+    const applicantName = String(
+      formData.get("full_name") ||
+      currentProfile.full_name ||
+      ""
+    ).trim();
+
+    const riderPhone = String(
+      formData.get("phone") ||
+      currentProfile.phone ||
+      ""
+    ).trim();
+
+    if (!applicantName || !riderPhone || !vehicleType) {
+      message(
+        riderForm,
+        "Complete all required rider information."
+      );
+      return;
+    }
+
+    if (!["motorcycle", "taxi"].includes(vehicleType)) {
+      message(
+        riderForm,
+        "Choose motorcycle or taxi."
+      );
+      return;
+    }
+
+    const submitButton = riderForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      const { error } = await db
+        .from("riders")
+        .insert({
+          user_id: currentUser.id,
+          full_name: applicantName,
+          phone: riderPhone,
+          vehicle_type: vehicleType,
+          vehicle_number: vehicleNumber,
+          status: "pending"
+        });
+
+      if (error) throw error;
+
+      message(
+        riderForm,
+        "Rider application submitted. Await admin approval."
+      );
+
+      riderForm.reset();
+
+      await loadMyRider();
+      await loadPendingBookings();
+
+    } catch (error) {
+      console.error("Rider registration error:", error);
+
+      message(
+        riderForm,
+        "Rider registration error: " + error.message
+      );
+
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
+// ==========================================
+// PART 3: CUSTOMER DASHBOARD & ADMIN MANAGEMENT
+// ==========================================
+
+// ==========================================
+// LOAD CUSTOMER BOOKINGS
+// ==========================================
+
+async function loadMyBookings() {
+  if (!currentUser || !customerRequests) return;
+
+  customerRequests.textContent = "Loading your requests...";
+
+  try {
+    const { data, error } = await db
+      .from("bookings")
+      .select("*")
+      .eq("customer_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    customerRequests.replaceChildren();
+
+    if (!data || data.length === 0) {
+      customerRequests.textContent = "You have no bookings yet.";
+      return;
+    }
+
+    data.forEach(booking => {
+      const card = el("div", "card");
+
+      card.appendChild(
+        el("h3", "", "Booking #" + booking.id.slice(0, 8))
+      );
+
+      card.appendChild(
+        el("p", "", "Service: " + booking.service_type)
+      );
+
+      card.appendChild(
+        el("p", "", "Pickup: " + booking.pickup_location)
+      );
+
+      card.appendChild(
+        el("p", "", "Destination: " + booking.destination)
+      );
+
+      card.appendChild(
+        el("p", "", "Status: " + booking.status)
+      );
+
+      card.appendChild(
+        el("p", "", "Date: " + formatDate(booking.created_at))
+      );
+
+      customerRequests.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Customer bookings error:", error);
+    customerRequests.textContent =
+      "Unable to load bookings: " + error.message;
+  }
+}
+
+// ==========================================
+// LOAD RIDER APPLICATION STATUS
+// ==========================================
+
+async function loadMyRider() {
+  if (!currentUser || !riderRequests) return;
+
+  riderRequests.textContent = "Loading rider information...";
+
+  try {
+    const { data, error } = await db
+      .from("riders")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    riderRequests.replaceChildren();
+
+    if (!data || data.length === 0) {
+      riderRequests.textContent =
+        "You have not submitted a rider application.";
+      return;
+    }
+
+    data.forEach(rider => {
+      const card = el("div", "card");
+
+      card.appendChild(
+        el("h3", "", rider.full_name)
+      );
+
+      card.appendChild(
+        el("p", "", "Vehicle: " + rider.vehicle_type)
+      );
+
+      card.appendChild(
+        el("p", "", "Vehicle number: " + (rider.vehicle_number || "Not provided"))
+      );
+
+      card.appendChild(
+        el("p", "", "Application status: " + rider.status)
+      );
+
+      riderRequests.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Rider status error:", error);
+    riderRequests.textContent =
+      "Unable to load rider status: " + error.message;
+  }
+}
+
+// ==========================================
+// ADMIN: LOAD PENDING BOOKINGS
+// ==========================================
+
+async function loadPendingBookings() {
+  if (!isAdmin()) return;
+
+  if (!adminBookings || !adminRiders) return;
+
+  adminBookings.textContent = "Loading bookings...";
+  adminRiders.textContent = "Loading rider applications...";
+
+  try {
+    const { data: bookings, error: bookingError } = await db
+      .from("bookings")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (bookingError) throw bookingError;
+
+    adminBookings.replaceChildren();
+
+    if (!bookings || bookings.length === 0) {
+      adminBookings.textContent = "No booking requests available.";
+    } else {
+      bookings.forEach(booking => {
+        const card = el("div", "card");
+
+        card.appendChild(
+          el("h3", "", "Booking #" + booking.id.slice(0, 8))
+        );
+
+        card.appendChild(
+          el("p", "", "Customer ID: " + booking.customer_id)
+        );
+
+        card.appendChild(
+          el("p", "", "Service: " + booking.service_type)
+        );
+
+        card.appendChild(
+          el("p", "", "Pickup: " + booking.pickup_location)
+        );
+
+        card.appendChild(
+          el("p", "", "Destination: " + booking.destination)
+        );
+
+        card.appendChild(
+          el("p", "", "Status: " + booking.status)
+        );
+
+        card.appendChild(
+          el("p", "", "Date: " + formatDate(booking.created_at))
+        );
+
+        if (booking.status === "pending") {
+          const approveButton = el("button", "primary", "Approve");
+          const rejectButton = el("button", "danger", "Reject");
+
+          approveButton.type = "button";
+          rejectButton.type = "button";
+
+          approveButton.addEventListener("click", () => {
+            updateBookingStatus(booking.id, "approved");
+          });
+
+          rejectButton.addEventListener("click", () => {
+            updateBookingStatus(booking.id, "rejected");
+          });
+
+          card.append(approveButton, rejectButton);
+        }
+
+        adminBookings.appendChild(card);
+      });
+    }
+
+    // Update booking counter
+    if (bookingCount) {
+      bookingCount.textContent = String(bookings ? bookings.length : 0);
+    }
+
+    // ========================================
+    // LOAD RIDER APPLICATIONS
+    // ========================================
+
+    const { data: riders, error: riderError } = await db
+      .from("riders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (riderError) throw riderError;
+
+    adminRiders.replaceChildren();
+
+    if (!riders || riders.length === 0) {
+      adminRiders.textContent = "No rider applications available.";
+    } else {
+      riders.forEach(rider => {
+        const card = el("div", "card");
+
+        card.appendChild(
+          el("h3", "", rider.full_name)
+        );
+
+        card.appendChild(
+          el("p", "", "Phone: " + rider.phone)
+        );
+
+        card.appendChild(
+          el("p", "", "Vehicle: " + rider.vehicle_type)
+        );
+
+        card.appendChild(
+          el("p", "", "Vehicle number: " + (rider.vehicle_number || "Not provided"))
+        );
+
+        card.appendChild(
+          el("p", "", "Status: " + rider.status)
+        );
+
+        if (rider.status === "pending") {
+          const approveButton = el("button", "primary", "Approve rider");
+          const rejectButton = el("button", "danger", "Reject rider");
+
+          approveButton.type = "button";
+          rejectButton.type = "button";
+
+          approveButton.addEventListener("click", () => {
+            updateRiderStatus(rider.id, "approved");
+          });
+
+          rejectButton.addEventListener("click", () => {
+            updateRiderStatus(rider.id, "rejected");
+          });
+
+          card.append(approveButton, rejectButton);
+        }
+
+        adminRiders.appendChild(card);
+      });
+    }
+
+    if (riderCount) {
+      riderCount.textContent = String(riders ? riders.length : 0);
+    }
+
+  } catch (error) {
+    console.error("Admin dashboard error:", error);
+
+    adminBookings.textContent =
+      "Admin dashboard error: " + error.message;
+  }
+}
+
+// ==========================================
+// UPDATE BOOKING STATUS
+// ==========================================
+
+async function updateBookingStatus(bookingId, status) {
+  if (!isAdmin()) {
+    alert("Administrator access required.");
+    return;
+  }
 
   try {
     const { error } = await db
       .from("bookings")
-      .insert(booking);
+      .update({ status: status })
+      .eq("id", bookingId);
 
     if (error) throw error;
 
-    bookingForm.reset();
-    message(bookingForm, "Your request was submitted successfully!");
+    alert("Booking " + status + " successfully.");
+
+    await loadPendingBookings();
     await loadMyBookings();
+
   } catch (error) {
-    message(bookingForm, "Booking error: " + error.message);
+    console.error("Booking status error:", error);
+    alert("Unable to update booking: " + error.message);
   }
-});
+}
 
-// Rider registration
-riderForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+// ==========================================
+// UPDATE RIDER STATUS
+// ==========================================
 
-  if (!currentUser) {
-    message(riderForm, "Please log in first.");
+async function updateRiderStatus(riderId, status) {
+  if (!isAdmin()) {
+    alert("Administrator access required.");
     return;
   }
-
-  const form = new FormData(riderForm);
-
-  const rider = {
-    user_id: currentUser.id,
-    full_name: String(form.get("name")).trim(),
-    phone: normalizePhone(String(form.get("phone"))),
-    area: String(form.get("area")),
-    vehicle_type: String(form.get("vehicle")),
-    available: String(form.get("availability")) === "Available"
-  };
 
   try {
     const { error } = await db
       .from("riders")
-      .insert(rider);
+      .update({ status: status })
+      .eq("id", riderId);
 
     if (error) throw error;
 
-    riderForm.reset();
-    message(riderForm, "Registration submitted. Await admin approval.");
+    alert("Rider application " + status + " successfully.");
+
+    await loadPendingBookings();
     await loadMyRider();
+
   } catch (error) {
-    message(riderForm, "Rider registration error: " + error.message);
+    console.error("Rider status error:", error);
+    alert("Unable to update rider: " + error.message);
   }
-});
-
-// Display records safely
-function displayRecords(container, entries, title) {
-  container.replaceChildren();
-
-  if (!entries || entries.length === 0) {
-    container.textContent = "No records yet.";
-    return;
-  }
-
-  entries.forEach((entry) => {
-    const card = el("div", "card");
-    card.appendChild(el("h3", "", title));
-
-    Object.entries(entry).forEach(([key, value]) => {
-      const line = el(
-        "p",
-        "muted",
-        key.replaceAll("_", " ") + ": " +
-        (value === null ? "" : String(value))
-      );
-      card.appendChild(line);
-    });
-
-    container.appendChild(card);
-  });
 }
-// Admin: Load pending rider registrations
-// Admin: Load and approve pending riders
-async function loadAdminRiders() {
-  const container = document.getElementById("adminRiders");
+// ==========================================
+// PART 4: ADMIN ACCESS & APPLICATION STARTUP
+// ==========================================
 
-  if (!currentUser || currentProfile?.role !== "admin") {
-    container.textContent = "Administrator access required.";
-    return;
-  }
+// ==========================================
+// ADMIN PANEL ACCESS
+// ==========================================
 
-  container.textContent = "Loading pending riders...";
-
-  const { data, error } = await db
-    .from("riders")
-    .select("id, full_name, phone, area, vehicle_type, available, approved, created_at")
-    .eq("approved", false)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    container.textContent = "Unable to load riders: " + error.message;
-    return;
-  }
-
-  container.replaceChildren();
-
-  if (!data || data.length === 0) {
-    container.textContent = "No pending rider registrations.";
-    return;
-  }
-
-  data.forEach((rider) => {
-    const card = el("div", "card");
-
-    card.appendChild(el("h3", "", rider.full_name));
-    card.appendChild(el("p", "", "Phone: " + rider.phone));
-    card.appendChild(el("p", "", "Area: " + rider.area));
-    card.appendChild(el("p", "", "Vehicle: " + rider.vehicle_type));
-
-    const approve = el("button", "primary", "Approve rider");
-    approve.type = "button";
-
-    approve.addEventListener("click", async () => {
-      if (!confirm("Approve " + rider.full_name + "?")) return;
-
-      approve.disabled = true;
-
-      const { error: updateError } = await db
-        .from("riders")
-        .update({ approved: true })
-        .eq("id", rider.id)
-        .eq("approved", false);
-
-      if (updateError) {
-        alert("Approval failed: " + updateError.message);
-        approve.disabled = false;
-        return;
-      }
-
-      alert("Rider approved successfully!");
-      await loadAdminRiders();
-    });
-
-    card.appendChild(approve);
-    container.appendChild(card);
-  });
-}
-// Customer bookings
-async function loadMyBookings() {
-  if (!currentUser) return;
-
-  const { data, error } = await db
-    .from("bookings")
-    .select("id, service_type, pickup_location, destination, status, created_at, accepted_by")
-    .eq("customer_id", currentUser.id)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    document.getElementById("customerRequests").textContent =
-      "Unable to load bookings: " + error.message;
-    return;
-  }
-
-  displayRecords(
-    document.getElementById("customerRequests"),
-    data,
-    "Your booking"
+function updateAdminVisibility() {
+  const adminTab = document.querySelector(
+    '[data-tab="admin"]'
   );
+
+  if (adminTab) {
+    adminTab.hidden = !isAdmin();
+  }
+
+  const adminPanel = document.getElementById("admin");
+
+  if (adminPanel && !isAdmin()) {
+    adminPanel.hidden = true;
+  }
+
+  if (adminPanel && isAdmin()) {
+    adminPanel.hidden = false;
+  }
 }
 
-// Rider's own registration
-async function loadMyRider() {
-  if (!currentUser) return;
+// ==========================================
+// DASHBOARD NAVIGATION
+// ==========================================
 
-  const { data, error } = await db
-    .from("riders")
-    .select("full_name, area, vehicle_type, available, approved")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    const target = tab.dataset.tab;
 
-  if (error) {
-    document.getElementById("riderRequests").textContent =
-      "Rider status: " + error.message;
-    return;
-  }
+    if (!target) return;
 
-  if (!data) {
-    document.getElementById("riderRequests").textContent =
-      "No rider registration yet.";
-    return;
-  }
-
-  displayRecords(
-    document.getElementById("riderRequests"),
-    [data],
-    "Your rider status"
-  );
-}
-
-// Pending requests for approved riders
-async function loadPendingBookings() {
-  if (!currentUser) return;
-
-  const { data: rider, error: riderError } = await db
-    .from("riders")
-    .select("approved")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
-
-  if (riderError || !rider || !rider.approved) return;
-
-  const { data, error } = await db
-    .from("bookings")
-    .select("id, service_type, pickup_location, destination, details, created_at")
-    .eq("status", "pending")
-    .order("created_at", { ascending: true });
-
-  const container = document.getElementById("riderRequests");
-  container.replaceChildren();
-
-  if (error) {
-    container.textContent = "Unable to load requests: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    container.textContent = "No pending bookings currently.";
-    return;
-  }
-
-  data.forEach((booking) => {
-    const card = el("div", "card");
-    card.appendChild(el("h3", "", "Available booking"));
-    card.appendChild(el("p", "", "Service: " + booking.service_type));
-    card.appendChild(el("p", "", "Pickup: " + booking.pickup_location));
-    card.appendChild(el("p", "", "Destination: " + booking.destination));
-    card.appendChild(el("p", "", "Details: " + (booking.details || "")));
-
-    const accept = el("button", "primary", "Accept booking");
-    accept.type = "button";
-
-    accept.addEventListener("click", async () => {
-      accept.disabled = true;
-
-      try {
-        const { data: accepted, error: acceptError } = await db
-          .rpc("accept_booking", {
-            p_booking_id: booking.id
-          });
-
-        if (acceptError) throw acceptError;
-
-        if (accepted === true) {
-          card.textContent = "Booking accepted successfully!";
-          await loadPendingBookings();
-        } else {
-          card.textContent = "This booking has already been accepted.";
-          await loadPendingBookings();
-        }
-      } catch (error) {
-        card.appendChild(el("p", "", error.message));
-        accept.disabled = false;
-      }
-    });
-
-    card.appendChild(accept);
-    container.appendChild(card);
-  });
-}
-
-// Service selection
-document.querySelectorAll(".service").forEach((button) => {
-  button.addEventListener("click", () => {
-    selectedService = button.dataset.service;
-
-    document.querySelectorAll(".service").forEach((service) => {
-      service.classList.toggle("selected", service === button);
-    });
-  });
-});
-
-// Secure tab navigation
-document.querySelectorAll(".tab").forEach((button) => {
-  button.addEventListener("click", async () => {
-    const target = button.dataset.tab;
-
-    if (target === "admin") {
-      if (!currentUser || !currentProfile || currentProfile.role !== "admin") {
-        alert("Access denied. Administrator login required.");
-        return;
-      }
-
-      await loadAdminRiders();
+    if (target === "admin" && !isAdmin()) {
+      alert("Administrator access required.");
+      return;
     }
 
-
-    document.querySelectorAll(".tab").forEach((tab) => {
-      tab.classList.toggle("active", tab === button);
+    document.querySelectorAll(".tab").forEach(item => {
+      item.classList.toggle("active", item === tab);
     });
 
-    document.querySelectorAll(".panel").forEach((panel) => {
-      panel.classList.toggle("active", panel.id === target);
+    document.querySelectorAll(".panel").forEach(panel => {
+      panel.classList.toggle(
+        "active",
+        panel.id === target
+      );
     });
+
+    if (target === "admin") {
+      loadPendingBookings();
+    }
   });
 });
-// Initialize TAG TAKAL application
-loadSession().catch((error) => {
-  console.error("TAG TAKAL initialization error:", error);
-  setAuthMessage("Unable to load your account: " + error.message);
-});
+
+// ==========================================
+// AUTHENTICATION STATE DISPLAY
+// ==========================================
+
+const originalShowLoggedOut = showLoggedOut;
+const originalShowLoggedIn = showLoggedIn;
+
+showLoggedOut = function () {
+  originalShowLoggedOut();
+  updateAdminVisibility();
+};
+
+showLoggedIn = function () {
+  originalShowLoggedIn();
+  updateAdminVisibility();
+};
+
+// ==========================================
+// APPLICATION INITIALIZATION
+// ==========================================
+
+async function initializeTagTakal() {
+  try {
+    console.log("TAG TAKAL: Initializing application...");
+
+    await loadSession();
+
+    updateAdminVisibility();
+
+    console.log("TAG TAKAL: Application initialized successfully.");
+
+  } catch (error) {
+    console.error("TAG TAKAL initialization error:", error);
+
+    setAuthMessage(
+      "Initialization error: " + error.message
+    );
+  }
+}
+
+// ==========================================
+// START APPLICATION
+// ==========================================
+
+initializeTagTakal();
