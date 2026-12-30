@@ -672,19 +672,30 @@ async function loadMyRider() {
     data.forEach(item => {
       const card = el("div", "card");
 
+      const approvalStatus = item.approved
+        ? "Approved"
+        : "Pending admin approval";
+
+      const availability = item.available
+        ? "Available"
+        : "Unavailable";
+
       card.append(
         el("h3", "", item.full_name),
         el("p", "", "Vehicle: " + item.vehicle_type),
-        el("p", "", "Status: " + item.status)
+        el("p", "", "Area: " + item.area),
+        el("p", "", "Availability: " + availability),
+        el("p", "", "Application: " + approvalStatus)
       );
 
       riderRequests.appendChild(card);
     });
+
   } catch (error) {
+    console.error("Rider loading error:", error);
     riderRequests.textContent = "Rider loading error: " + error.message;
   }
 }
-
 // ==========================================
 // ADMIN MANAGEMENT
 // ==========================================
