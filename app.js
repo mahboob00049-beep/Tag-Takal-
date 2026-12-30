@@ -2,7 +2,7 @@
 "use strict";
 
 // ==========================================
-// TAG TAKAL — CLEAN APPLICATION v2
+// TAG TAKAL — APPLICATION v3
 // ==========================================
 
 const db = window.supabaseClient;
@@ -12,7 +12,10 @@ if (!db) {
   throw new Error("Supabase client unavailable.");
 }
 
+// ==========================================
 // DOM ELEMENTS
+// ==========================================
+
 const $ = id => document.getElementById(id);
 
 const bookingForm = $("bookingForm");
@@ -26,6 +29,7 @@ let currentUser = null;
 let currentProfile = null;
 let selectedService = "ride";
 let passwordRecoveryMode = false;
+
 const tabs = document.querySelectorAll(".tab");
 const panels = document.querySelectorAll(".panel");
 
@@ -35,13 +39,16 @@ const panels = document.querySelectorAll(".panel");
 
 function el(tag, className, content) {
   const node = document.createElement(tag);
+
   if (className) node.className = className;
   if (content !== undefined) node.textContent = content;
+
   return node;
 }
 
 function showMessage(container, content) {
   if (!container) return;
+
   let notice = container.querySelector(".form-message");
 
   if (!notice) {
@@ -96,17 +103,29 @@ function addField(labelText, name, type, placeholder) {
   label.appendChild(el("span", "", labelText));
 
   const input = document.createElement("input");
+
   input.name = name;
   input.type = type;
   input.placeholder = placeholder;
   input.required = true;
 
-  if (name === "password") input.minLength = 8;
-  if (name === "phone") input.inputMode = "tel";
+  if (
+    name === "password" ||
+    name === "new_password" ||
+    name === "confirm_password"
+  ) {
+    input.minLength = 8;
+  }
+
+  if (name === "phone") {
+    input.inputMode = "tel";
+  }
 
   label.appendChild(input);
   authForm.appendChild(label);
-
+authForm.addEventListener("submit", event => {
+  event.preventDefault();
+});
   return input;
 }
 
@@ -121,7 +140,7 @@ const phoneInput = addField(
   "Mobile number or email",
   "phone",
   "text",
-  "03xx xxxxxxx"
+  "03xx xxxxxxx or email"
 );
 
 const passwordInput = addField(
@@ -141,6 +160,7 @@ const otpInput = addField(
 otpInput.hidden = true;
 otpInput.maxLength = 6;
 otpInput.inputMode = "numeric";
+
 const newPasswordInput = addField(
   "New password",
   "new_password",
@@ -157,30 +177,39 @@ const confirmPasswordInput = addField(
 
 newPasswordInput.parentElement.hidden = true;
 confirmPasswordInput.parentElement.hidden = true;
+
 const registerButton = el("button", "primary", "Create account");
 const loginButton = el("button", "primary", "Log in");
 const verifyButton = el("button", "primary", "Verify phone");
 const logoutButton = el("button", "danger", "Log out");
-const forgotPasswordButton = el("button", "primary", "Forgot password?");
-const resetPasswordButton = el("button", "primary", "Save new password");
+
+const forgotPasswordButton = el(
+  "button",
+  "primary",
+  "Forgot password?"
+);
+
+const resetPasswordButton = el(
+  "button",
+  "primary",
+  "Save new password"
+);
+
 [
   registerButton,
   loginButton,
-  verifyButton.hidden = true;
-logoutButton.hidden = true;
-resetPasswordButton.hidden = true;
-  
+  verifyButton,
+  logoutButton,
   forgotPasswordButton,
   resetPasswordButton
-]
-  .forEach(button => button.type = "button");
+].forEach(button => {
+  button.type = "button";
+});
 
 verifyButton.hidden = true;
 logoutButton.hidden = true;
-  logoutButton,
-  forgotPasswordButton,
-  resetPasswordButton,
-  authMessage
+resetPasswordButton.hidden = true;
+
 const authMessage = el("p", "form-message");
 authMessage.setAttribute("role", "status");
 
@@ -189,6 +218,8 @@ authForm.append(
   loginButton,
   verifyButton,
   logoutButton,
+  forgotPasswordButton,
+  resetPasswordButton,
   authMessage
 );
 
@@ -207,7 +238,9 @@ function authStatus(text) {
 
 function openPanel(target) {
   if (target === "admin" && !isAdmin()) {
-    authStatus("Administrator access required. Please log in with an admin account.");
+    authStatus(
+      "Administrator access required. Please log in with an admin account."
+    );
     return;
   }
 
@@ -231,7 +264,7 @@ tabs.forEach(tab => {
 });
 
 // ==========================================
-// SHOP, RIDE AND DELIVERY SELECTION
+// SERVICE SELECTION
 // ==========================================
 
 document.querySelectorAll(".service").forEach(button => {
@@ -253,19 +286,29 @@ document.querySelectorAll(".service").forEach(button => {
 function showLoggedOut() {
   currentUser = null;
   currentProfile = null;
+  passwordRecoveryMode = false;
 
   authHeading.textContent = "Create an account or log in";
 
   fullNameInput.parentElement.hidden = false;
+  phoneInput.parentElement.hidden = false;
   passwordInput.parentElement.hidden = false;
 
+  newPasswordInput.parentElement.hidden = true;
+  confirmPasswordInput.parentElement.hidden = true;
+
   passwordInput.value = "";
+  newPasswordInput.value = "";
+  confirmPasswordInput.value = "";
+  otpInput.value = "";
   otpInput.hidden = true;
 
   registerButton.hidden = false;
   loginButton.hidden = false;
   verifyButton.hidden = true;
   logoutButton.hidden = true;
+  forgotPasswordButton.hidden = false;
+  resetPasswordButton.hidden = true;
 
   bookingForm.hidden = true;
   riderForm.hidden = true;
@@ -281,16 +324,26 @@ function showLoggedOut() {
 function showLoggedIn() {
   authHeading.textContent =
     "Logged in: " +
-    (currentProfile.full_name || currentUser.phone || currentUser.email);
+    (
+      currentProfile.full_name ||
+      currentUser.phone ||
+      currentUser.email
+    );
 
   fullNameInput.parentElement.hidden = true;
+  phoneInput.parentElement.hidden = true;
   passwordInput.parentElement.hidden = true;
   otpInput.hidden = true;
+
+  newPasswordInput.parentElement.hidden = true;
+  confirmPasswordInput.parentElement.hidden = true;
 
   registerButton.hidden = true;
   loginButton.hidden = true;
   verifyButton.hidden = true;
   logoutButton.hidden = false;
+  forgotPasswordButton.hidden = true;
+  resetPasswordButton.hidden = true;
 
   bookingForm.hidden = false;
   riderForm.hidden = false;
@@ -300,6 +353,110 @@ function showLoggedIn() {
   loadMyBookings();
   loadMyRider();
 }
+
+function showPasswordRecovery() {
+  passwordRecoveryMode = true;
+
+  authHeading.textContent = "Reset your TAG TAKAL password";
+
+  fullNameInput.parentElement.hidden = true;
+  phoneInput.parentElement.hidden = true;
+  passwordInput.parentElement.hidden = true;
+  otpInput.hidden = true;
+
+  newPasswordInput.parentElement.hidden = false;
+  confirmPasswordInput.parentElement.hidden = false;
+
+  registerButton.hidden = true;
+  loginButton.hidden = true;
+  verifyButton.hidden = true;
+  logoutButton.hidden = true;
+  forgotPasswordButton.hidden = true;
+  resetPasswordButton.hidden = false;
+
+  bookingForm.hidden = true;
+  riderForm.hidden = true;
+
+  authStatus("Enter and confirm your new password.");
+}
+
+// ==========================================
+// PASSWORD RECOVERY REQUEST
+// ==========================================
+
+forgotPasswordButton.addEventListener("click", async () => {
+  const email = phoneInput.value.trim().toLowerCase();
+
+  if (!email || !email.includes("@")) {
+    authStatus("Enter your registered email address first.");
+    return;
+  }
+
+  forgotPasswordButton.disabled = true;
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo:
+        window.location.origin + window.location.pathname
+    });
+
+    if (error) throw error;
+
+    authStatus("Recovery email sent. Check your inbox.");
+
+  } catch (error) {
+    console.error("Password recovery error:", error);
+    authStatus("Recovery error: " + error.message);
+
+  } finally {
+    forgotPasswordButton.disabled = false;
+  }
+});
+
+// ==========================================
+// SAVE NEW PASSWORD
+// ==========================================
+
+resetPasswordButton.addEventListener("click", async () => {
+  const newPassword = newPasswordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
+
+  if (newPassword.length < 8) {
+    authStatus("Password must contain at least 8 characters.");
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    authStatus("Passwords do not match.");
+    return;
+  }
+
+  resetPasswordButton.disabled = true;
+
+  try {
+    const { error } = await db.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) throw error;
+
+    passwordRecoveryMode = false;
+
+    newPasswordInput.value = "";
+    confirmPasswordInput.value = "";
+
+    await loadSession();
+
+    authStatus("Your password has been updated successfully.");
+
+  } catch (error) {
+    console.error("Password update error:", error);
+    authStatus("Password update error: " + error.message);
+
+  } finally {
+    resetPasswordButton.disabled = false;
+  }
+});
 
 // ==========================================
 // REGISTER
@@ -311,7 +468,9 @@ registerButton.addEventListener("click", async () => {
   const password = passwordInput.value;
 
   if (!name || !identifier || password.length < 8) {
-    authStatus("Enter your name, mobile number and a password of at least 8 characters.");
+    authStatus(
+      "Enter your name, mobile number and a password of at least 8 characters."
+    );
     return;
   }
 
@@ -336,6 +495,7 @@ registerButton.addEventListener("click", async () => {
     if (data.session) {
       await loadSession();
       authStatus("Registration successful.");
+
     } else {
       otpInput.hidden = false;
       verifyButton.hidden = false;
@@ -344,8 +504,10 @@ registerButton.addEventListener("click", async () => {
 
       authStatus("Enter the SMS verification code.");
     }
+
   } catch (error) {
     authStatus("Registration error: " + error.message);
+
   } finally {
     registerButton.disabled = false;
   }
@@ -377,8 +539,10 @@ verifyButton.addEventListener("click", async () => {
 
     await loadSession();
     authStatus("Phone verified successfully.");
+
   } catch (error) {
     authStatus("Verification error: " + error.message);
+
   } finally {
     verifyButton.disabled = false;
   }
@@ -401,8 +565,14 @@ loginButton.addEventListener("click", async () => {
 
   try {
     const credentials = identifier.includes("@")
-      ? { email: identifier.toLowerCase(), password }
-      : { phone: normalizePhone(identifier), password };
+      ? {
+          email: identifier.toLowerCase(),
+          password
+        }
+      : {
+          phone: normalizePhone(identifier),
+          password
+        };
 
     const { error } = await db.auth.signInWithPassword(credentials);
 
@@ -410,8 +580,10 @@ loginButton.addEventListener("click", async () => {
 
     await loadSession();
     authStatus("Welcome back to TAG TAKAL.");
+
   } catch (error) {
     authStatus("Login error: " + error.message);
+
   } finally {
     loginButton.disabled = false;
   }
@@ -426,10 +598,14 @@ logoutButton.addEventListener("click", async () => {
 
   try {
     const { error } = await db.auth.signOut();
+
     if (error) throw error;
+
     showLoggedOut();
+
   } catch (error) {
     authStatus("Logout error: " + error.message);
+
   } finally {
     logoutButton.disabled = false;
   }
@@ -441,6 +617,7 @@ logoutButton.addEventListener("click", async () => {
 
 async function loadSession() {
   const { data, error } = await db.auth.getSession();
+
   if (error) throw error;
 
   if (!data.session) {
@@ -449,6 +626,12 @@ async function loadSession() {
   }
 
   currentUser = data.session.user;
+
+  // Recovery does not require loading the user's profile.
+  if (passwordRecoveryMode) {
+    showPasswordRecovery();
+    return;
+  }
 
   const { data: profile, error: profileError } = await db
     .from("profiles")
@@ -467,10 +650,16 @@ async function loadSession() {
   }
 
   currentProfile = profile;
+
+  // Check again in case recovery started while loading the profile.
+  if (passwordRecoveryMode) {
+    showPasswordRecovery();
+    return;
+  }
+
   showLoggedIn();
 }
 
-// ==========================================
 // ==========================================
 // CUSTOMER BOOKINGS
 // ==========================================
@@ -541,18 +730,16 @@ bookingForm.addEventListener("submit", async event => {
 
   } catch (error) {
     console.error("Booking submission error:", error);
+
     showMessage(
       bookingForm,
       "Booking error: " + error.message
     );
+
   } finally {
     submit.disabled = false;
   }
 });
-
-// ==========================================
-// RIDER REGISTRATION
-// ==========================================
 
 // ==========================================
 // RIDER REGISTRATION
@@ -578,12 +765,16 @@ riderForm.addEventListener("submit", async event => {
 
   const area = String(form.get("area") || "Wari").trim();
   const vehicleType = String(form.get("vehicle") || "").trim();
+
   const availability = String(
     form.get("availability") || "Available"
   ).trim();
 
   if (!fullName || !phone) {
-    showMessage(riderForm, "Please enter your name and phone number.");
+    showMessage(
+      riderForm,
+      "Please enter your name and phone number."
+    );
     return;
   }
 
@@ -622,7 +813,12 @@ riderForm.addEventListener("submit", async event => {
 
   } catch (error) {
     console.error("Rider registration error:", error);
-    showMessage(riderForm, "Registration error: " + error.message);
+
+    showMessage(
+      riderForm,
+      "Registration error: " + error.message
+    );
+
   } finally {
     submit.disabled = false;
   }
@@ -660,14 +856,16 @@ async function loadMyBookings() {
         el("h3", "", "Booking #" + String(item.id).slice(0, 8)),
         el("p", "", "Service: " + item.service_type),
         el("p", "", "Pickup: " + item.pickup_location),
-        el("p", "", "Destination: " + item.destination),
+        el("p", "", "Destination: " + (item.destination || "Not specified")),
         el("p", "", "Status: " + item.status),
         el("p", "", "Date: " + formatDate(item.created_at))
       );
 
       customerRequests.appendChild(card);
     });
+
   } catch (error) {
+    console.error("Customer requests error:", error);
     customerRequests.textContent = "Loading error: " + error.message;
   }
 }
@@ -724,6 +922,7 @@ async function loadMyRider() {
     riderRequests.textContent = "Rider loading error: " + error.message;
   }
 }
+
 // ==========================================
 // ADMIN MANAGEMENT
 // ==========================================
@@ -733,6 +932,7 @@ async function loadAdminData() {
 
   try {
     // LOAD BOOKINGS
+
     const { data: bookings, error: bookingError } = await db
       .from("bookings")
       .select("*")
@@ -767,6 +967,7 @@ async function loadAdminData() {
     }
 
     // LOAD RIDERS
+
     const { data: riders, error: riderError } = await db
       .from("riders")
       .select("*")
@@ -783,14 +984,20 @@ async function loadAdminData() {
     riders.forEach(item => {
       const card = el("div", "card");
 
-      const status = item.approved ? "Approved" : "Pending approval";
+      const status = item.approved
+        ? "Approved"
+        : "Pending approval";
 
       card.append(
         el("h3", "", item.full_name),
         el("p", "", "Phone: " + item.phone),
         el("p", "", "Vehicle: " + item.vehicle_type),
         el("p", "", "Area: " + item.area),
-        el("p", "", "Availability: " + (item.available ? "Available" : "Unavailable")),
+        el(
+          "p",
+          "",
+          "Availability: " + (item.available ? "Available" : "Unavailable")
+        ),
         el("p", "", "Application: " + status)
       );
 
@@ -868,7 +1075,9 @@ async function updateStatus(table, id, status) {
         throw new Error("Invalid rider approval status.");
       }
 
-      updateData = { approved: status === "approved" };
+      updateData = {
+        approved: status === "approved"
+      };
 
     } else {
       throw new Error("Unsupported table.");
@@ -893,6 +1102,7 @@ async function updateStatus(table, id, status) {
     alert("Update error: " + error.message);
   }
 }
+
 // ==========================================
 // CLEAR LOCAL DEMO DATA BUTTON
 // ==========================================
@@ -901,7 +1111,9 @@ const clearButton = $("clearData");
 
 if (clearButton) {
   clearButton.addEventListener("click", () => {
-    alert("This version does not delete database records. No data was deleted.");
+    alert(
+      "This version does not delete database records. No data was deleted."
+    );
   });
 }
 
@@ -910,11 +1122,19 @@ if (clearButton) {
 // ==========================================
 
 db.auth.onAuthStateChange(event => {
+  if (event === "PASSWORD_RECOVERY") {
+    passwordRecoveryMode = true;
+    showPasswordRecovery();
+  }
+
   if (event === "SIGNED_OUT") {
     showLoggedOut();
   }
 
-  if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+  if (
+    event === "SIGNED_IN" ||
+    event === "TOKEN_REFRESHED"
+  ) {
     setTimeout(() => {
       loadSession().catch(error => {
         console.error("Session error:", error);
@@ -934,6 +1154,7 @@ async function initializeTagTakal() {
   try {
     await loadSession();
     console.log("TAG TAKAL: Application ready.");
+
   } catch (error) {
     console.error("TAG TAKAL initialization error:", error);
     authStatus("Initialization error: " + error.message);
@@ -941,4 +1162,3 @@ async function initializeTagTakal() {
 }
 
 initializeTagTakal();
-
