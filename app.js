@@ -25,7 +25,7 @@ const adminRiders = $("adminRiders");
 let currentUser = null;
 let currentProfile = null;
 let selectedService = "ride";
-
+let passwordRecoveryMode = false;
 const tabs = document.querySelectorAll(".tab");
 const panels = document.querySelectorAll(".panel");
 
@@ -141,18 +141,46 @@ const otpInput = addField(
 otpInput.hidden = true;
 otpInput.maxLength = 6;
 otpInput.inputMode = "numeric";
+const newPasswordInput = addField(
+  "New password",
+  "new_password",
+  "password",
+  "Enter your new password"
+);
 
+const confirmPasswordInput = addField(
+  "Confirm new password",
+  "confirm_password",
+  "password",
+  "Confirm your new password"
+);
+
+newPasswordInput.parentElement.hidden = true;
+confirmPasswordInput.parentElement.hidden = true;
 const registerButton = el("button", "primary", "Create account");
 const loginButton = el("button", "primary", "Log in");
 const verifyButton = el("button", "primary", "Verify phone");
 const logoutButton = el("button", "danger", "Log out");
-
-[registerButton, loginButton, verifyButton, logoutButton]
+const forgotPasswordButton = el("button", "primary", "Forgot password?");
+const resetPasswordButton = el("button", "primary", "Save new password");
+[
+  registerButton,
+  loginButton,
+  verifyButton.hidden = true;
+logoutButton.hidden = true;
+resetPasswordButton.hidden = true;
+  
+  forgotPasswordButton,
+  resetPasswordButton
+]
   .forEach(button => button.type = "button");
 
 verifyButton.hidden = true;
 logoutButton.hidden = true;
-
+  logoutButton,
+  forgotPasswordButton,
+  resetPasswordButton,
+  authMessage
 const authMessage = el("p", "form-message");
 authMessage.setAttribute("role", "status");
 
