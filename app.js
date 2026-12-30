@@ -443,6 +443,7 @@ async function loadSession() {
 }
 
 // ==========================================
+// ==========================================
 // CUSTOMER BOOKINGS
 // ==========================================
 
@@ -456,15 +457,29 @@ bookingForm.addEventListener("submit", async event => {
 
   const form = new FormData(bookingForm);
 
+  const customerName = String(
+    form.get("name") || currentProfile.full_name || ""
+  ).trim();
+
+  const customerPhone = String(
+    form.get("phone") || currentProfile.phone || ""
+  ).trim();
+
   const pickup = String(form.get("pickup") || "").trim();
   const destination = String(form.get("destination") || "").trim();
   const details = String(form.get("details") || "").trim();
-  const phone = String(form.get("phone") || currentProfile.phone || "").trim();
 
-  if (!pickup || !destination) {
-    showMessage(bookingForm, "Enter pickup and destination.");
+  if (!customerName || !customerPhone || !pickup) {
+    showMessage(
+      bookingForm,
+      "Please enter your name, phone number and pickup location."
+    );
     return;
   }
+
+  const serviceType = selectedService === "shops"
+    ? "local_shop"
+    : selectedService;
 
   const submit = bookingForm.querySelector('[type="submit"]');
   submit.disabled = true;
@@ -472,23 +487,36 @@ bookingForm.addEventListener("submit", async event => {
   try {
     const { error } = await db.from("bookings").insert({
       customer_id: currentUser.id,
-      service_type: selectedService,
+      service_type: serviceType,
+      customer_name: customerName,
+      customer_phone: customerPhone,
       pickup_location: pickup,
-      destination,
+      destination: destination || null,
       details,
-      phone,
       status: "pending"
     });
 
     if (error) throw error;
 
-    showMessage(bookingForm, "Request submitted successfully!");
+    showMessage(
+      bookingForm,
+      "Your request has been submitted successfully!"
+    );
+
     bookingForm.reset();
 
     await loadMyBookings();
-    if (isAdmin()) await loadAdminData();
+
+    if (isAdmin()) {
+      await loadAdminData();
+    }
+
   } catch (error) {
-    showMessage(bookingForm, "Booking error: " + error.message);
+    console.error("Booking submission error:", error);
+    showMessage(
+      bookingForm,
+      "Booking error: " + error.message
+    );
   } finally {
     submit.disabled = false;
   }
