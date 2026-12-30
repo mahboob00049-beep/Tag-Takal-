@@ -704,6 +704,7 @@ async function loadAdminData() {
   if (!isAdmin()) return;
 
   try {
+    // LOAD BOOKINGS
     const { data: bookings, error: bookingError } = await db
       .from("bookings")
       .select("*")
@@ -722,29 +723,13 @@ async function loadAdminData() {
 
       card.append(
         el("h3", "", "Booking #" + String(item.id).slice(0, 8)),
-        el("p", "", "Customer: " + item.customer_id),
+        el("p", "", "Customer: " + item.customer_name),
+        el("p", "", "Phone: " + item.customer_phone),
         el("p", "", "Service: " + item.service_type),
         el("p", "", "Pickup: " + item.pickup_location),
-        el("p", "", "Destination: " + item.destination),
+        el("p", "", "Destination: " + (item.destination || "Not specified")),
         el("p", "", "Status: " + item.status)
       );
-
-      if (item.status === "pending") {
-        const approve = el("button", "primary", "Approve");
-        const reject = el("button", "danger", "Reject");
-
-        approve.type = reject.type = "button";
-
-        approve.addEventListener("click", () =>
-          updateStatus("bookings", item.id, "approved")
-        );
-
-        reject.addEventListener("click", () =>
-          updateStatus("bookings", item.id, "rejected")
-        );
-
-        card.append(approve, reject);
-      }
 
       adminBookings.appendChild(card);
     });
@@ -753,6 +738,7 @@ async function loadAdminData() {
       $("bookingCount").textContent = bookings.length;
     }
 
+    // LOAD RIDERS
     const { data: riders, error: riderError } = await db
       .from("riders")
       .select("*")
@@ -769,28 +755,43 @@ async function loadAdminData() {
     riders.forEach(item => {
       const card = el("div", "card");
 
+      const status = item.approved ? "Approved" : "Pending approval";
+
       card.append(
         el("h3", "", item.full_name),
         el("p", "", "Phone: " + item.phone),
         el("p", "", "Vehicle: " + item.vehicle_type),
-        el("p", "", "Status: " + item.status)
+        el("p", "", "Area: " + item.area),
+        el("p", "", "Availability: " + (item.available ? "Available" : "Unavailable")),
+        el("p", "", "Application: " + status)
       );
 
-      if (item.status === "pending") {
+      if (!item.approved) {
         const approve = el("button", "primary", "Approve rider");
-        const reject = el("button", "danger", "Reject rider");
 
-        approve.type = reject.type = "button";
+        approve.type = "button";
 
-        approve.addEventListener("click", () =>
-          updateStatus("riders", item.id, "approved")
-        );
+        approve.addEventListener("click", async () => {
+          approve.disabled = true;
 
-        reject.addEventListener("click", () =>
-          updateStatus("riders", item.id, "rejected")
-        );
+          try {
+            const { error } = await db
+              .from("riders")
+              .update({ approved: true })
+              .eq("id", item.id);
 
-        card.append(approve, reject);
+            if (error) throw error;
+
+            await loadAdminData();
+
+          } catch (error) {
+            console.error("Rider approval error:", error);
+            alert("Could not approve rider: " + error.message);
+            approve.disabled = false;
+          }
+        });
+
+        card.appendChild(approve);
       }
 
       adminRiders.appendChild(card);
