@@ -818,24 +818,53 @@ async function updateStatus(table, id, status) {
   }
 
   try {
+    let updateData;
+
+    if (table === "bookings") {
+      const allowedStatuses = [
+        "pending",
+        "accepted",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ];
+
+      if (!allowedStatuses.includes(status)) {
+        throw new Error("Invalid booking status.");
+      }
+
+      updateData = { status };
+
+    } else if (table === "riders") {
+      if (!["approved", "pending"].includes(status)) {
+        throw new Error("Invalid rider approval status.");
+      }
+
+      updateData = { approved: status === "approved" };
+
+    } else {
+      throw new Error("Unsupported table.");
+    }
+
     const { error } = await db
       .from(table)
-      .update({ status })
+      .update(updateData)
       .eq("id", id);
 
     if (error) throw error;
 
-    alert("Status updated successfully.");
+    alert("Updated successfully.");
+
     await loadAdminData();
 
     if (table === "bookings") await loadMyBookings();
     if (table === "riders") await loadMyRider();
 
   } catch (error) {
+    console.error("Update error:", error);
     alert("Update error: " + error.message);
   }
 }
-
 // ==========================================
 // CLEAR LOCAL DEMO DATA BUTTON
 // ==========================================
