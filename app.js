@@ -526,6 +526,10 @@ bookingForm.addEventListener("submit", async event => {
 // RIDER REGISTRATION
 // ==========================================
 
+// ==========================================
+// RIDER REGISTRATION
+// ==========================================
+
 riderForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -536,11 +540,27 @@ riderForm.addEventListener("submit", async event => {
 
   const form = new FormData(riderForm);
 
-  const vehicleType = String(form.get("vehicle") || "").trim().toLowerCase();
-  const riderPhone = String(form.get("phone") || currentProfile.phone || "").trim();
+  const fullName = String(
+    form.get("name") || currentProfile.full_name || ""
+  ).trim();
 
-  if (!["motorcycle", "taxi"].includes(vehicleType)) {
-    showMessage(riderForm, "Choose motorcycle or taxi.");
+  const phone = String(
+    form.get("phone") || currentProfile.phone || ""
+  ).trim();
+
+  const area = String(form.get("area") || "Wari").trim();
+  const vehicleType = String(form.get("vehicle") || "").trim();
+  const availability = String(
+    form.get("availability") || "Available"
+  ).trim();
+
+  if (!fullName || !phone) {
+    showMessage(riderForm, "Please enter your name and phone number.");
+    return;
+  }
+
+  if (!["Motorcycle", "Taxi"].includes(vehicleType)) {
+    showMessage(riderForm, "Please select a valid vehicle.");
     return;
   }
 
@@ -550,21 +570,31 @@ riderForm.addEventListener("submit", async event => {
   try {
     const { error } = await db.from("riders").insert({
       user_id: currentUser.id,
-      full_name: currentProfile.full_name,
-      phone: riderPhone,
+      full_name: fullName,
+      phone,
+      area,
       vehicle_type: vehicleType,
-      status: "pending"
+      available: availability.toLowerCase() === "available"
     });
 
     if (error) throw error;
 
-    showMessage(riderForm, "Rider application submitted for approval.");
+    showMessage(
+      riderForm,
+      "Registration submitted! Your application is awaiting admin approval."
+    );
+
     riderForm.reset();
 
     await loadMyRider();
-    if (isAdmin()) await loadAdminData();
+
+    if (isAdmin()) {
+      await loadAdminData();
+    }
+
   } catch (error) {
-    showMessage(riderForm, "Rider registration error: " + error.message);
+    console.error("Rider registration error:", error);
+    showMessage(riderForm, "Registration error: " + error.message);
   } finally {
     submit.disabled = false;
   }
