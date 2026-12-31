@@ -28,7 +28,11 @@
   let currentUser = null;
   let currentProfile = null;
   let selectedService = "ride";
-  let recoveryMode = false;
+  const recoveryQuery = new URLSearchParams(window.location.search);
+  const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  let recoveryMode =
+    recoveryQuery.get("mode") === "recovery" ||
+    recoveryHash.get("type") === "recovery";
   let pendingOtpType = "sms";
 
   const tabs = Array.from(document.querySelectorAll(".tab"));
@@ -343,8 +347,11 @@
     if (!isEmail(email)) return status("Enter the email address registered to your account.");
     auth.forgot.disabled = true;
     try {
+      const recoveryRedirect = new URL(window.location.href);
+      recoveryRedirect.searchParams.set("mode", "recovery");
+      recoveryRedirect.hash = "";
       const { error } = await db.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
+        redirectTo: recoveryRedirect.toString()
       });
       if (error) throw error;
       status("Password recovery email sent. Open the link in that email to continue.");
@@ -364,6 +371,7 @@
       const { error } = await db.auth.updateUser({ password });
       if (error) throw error;
       recoveryMode = false;
+      window.history.replaceState({}, document.title, window.location.pathname);
       auth.newPassword.value = "";
       auth.confirmPassword.value = "";
       await syncSession();
