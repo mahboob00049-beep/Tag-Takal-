@@ -727,7 +727,11 @@ bookingForm.addEventListener("submit", async event => {
     if (isAdmin()) {
       await loadAdminData();
     }
-
+if (target === "seller" || target === "customer" || target === "admin") {
+  if (window.TAG_TAKAL) {
+    window.TAG_TAKAL.refreshMarketplace();
+  }
+}
   } catch (error) {
     console.error("Booking submission error:", error);
 
@@ -806,7 +810,9 @@ riderForm.addEventListener("submit", async event => {
     riderForm.reset();
 
     await loadMyRider();
-
+if (window.TAG_TAKAL) {
+  window.TAG_TAKAL.refreshMarketplace();
+}
     if (isAdmin()) {
       await loadAdminData();
     }
@@ -1116,7 +1122,19 @@ if (clearButton) {
     );
   });
 }
+window.TAG_TAKAL = {
+  get currentUser() {
+    return currentUser;
+  },
 
+  get currentProfile() {
+    return currentProfile;
+  },
+
+  isAdmin,
+
+  db
+};
 // ==========================================
 // AUTHENTICATION STATE CHANGES
 // ==========================================
