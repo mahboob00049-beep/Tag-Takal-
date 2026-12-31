@@ -282,62 +282,36 @@
        PLATFORM MARKETPLACE
   ===================================== -->
 
-  <section class="card">
+<section class="card" id="marketplace">
+  <h2>Explore the marketplace</h2>
+  <p class="muted">Discover products, businesses and services.</p>
 
-    <h2>Explore the marketplace</h2>
+  <label>
+    Search listings
+    <input id="marketplaceSearch" type="search"
+      placeholder="Search products, shops or services">
+  </label>
 
-    <p class="muted">
-      Discover businesses and services through one platform.
-    </p>
+  <label>
+    Category
+    <select id="marketplaceCategory">
+      <option value="">All categories</option>
+      <option value="general-retail">General retail</option>
+      <option value="food">Food & restaurants</option>
+      <option value="groceries">Groceries</option>
+      <option value="spare-parts">Spare parts</option>
+      <option value="vehicles">Vehicles</option>
+      <option value="property">Property</option>
+      <option value="professional-services">Professional services</option>
+    </select>
+  </label>
 
+  <div id="marketplaceListings" class="listing-grid">
+    <p class="empty">Log in to explore the marketplace.</p>
+  </div>
 
-    <div class="service-grid">
-
-      <div class="service">
-        <span>🍔</span>
-        <b>Food & Restaurants</b>
-        <small>Restaurants, cafes and food businesses</small>
-      </div>
-
-      <div class="service">
-        <span>🔧</span>
-        <b>Spare Parts</b>
-        <small>Motorcycle and vehicle spare parts</small>
-      </div>
-
-      <div class="service">
-        <span>🚗</span>
-        <b>Vehicle Showrooms</b>
-        <small>Vehicle listings and dealerships</small>
-      </div>
-
-      <div class="service">
-        <span>🏠</span>
-        <b>Property</b>
-        <small>Houses, land and rental listings</small>
-      </div>
-
-      <div class="service">
-        <span>🛠️</span>
-        <b>Local Services</b>
-        <small>Repair, maintenance and other services</small>
-      </div>
-
-      <div class="service">
-        <span>🛍️</span>
-        <b>General Shopping</b>
-        <small>Local products and businesses</small>
-      </div>
-
-    </div>
-
-    <p class="notice">
-      These marketplace categories are part of the platform roadmap.
-      Business listings and ordering will be activated in phases.
-    </p>
-
-  </section>
-
+  <h3>My marketplace orders</h3>
+  <div id="customerOrders" class="empty">Your orders will appear here.</div>
 </section>
 
 
@@ -460,55 +434,31 @@
 <section id="seller" class="panel">
 
   <h2>Seller & Business Portal</h2>
-
-  <p class="muted">
-    Bring your local business to TAG TAKAL.
-  </p>
-
+  <p class="muted">Register your business, manage your shopfront and receive customer orders.</p>
 
   <div class="card">
-
-    <h3>🏪 Digital Shopfronts</h3>
-
-    <p>
-      Businesses will be able to create digital storefronts,
-      display products, receive customer enquiries
-      and manage their listings.
-    </p>
-
+    <h3>Register your business</h3>
+    <div id="sellerRegistration"></div>
   </div>
 
-
   <div class="card">
-
-    <h3>Available business categories</h3>
-
-    <ul>
-      <li>General stores and retail shops</li>
-      <li>Restaurants and food businesses</li>
-      <li>Motorcycle and vehicle spare parts</li>
-      <li>Vehicle showrooms</li>
-      <li>Real estate and property</li>
-      <li>Local professional services</li>
-    </ul>
-
+    <h3>My businesses</h3>
+    <div id="sellerBusinesses" class="empty">Log in to manage your businesses.</div>
   </div>
 
+  <div class="card">
+    <h3>Create a listing</h3>
+    <div id="sellerListingForm"></div>
+  </div>
 
   <div class="card">
+    <h3>My listings</h3>
+    <div id="sellerListings" class="empty">Your listings will appear here.</div>
+  </div>
 
-    <h3>Business registration</h3>
-
-    <p>
-      Seller registration and business verification
-      will be introduced in the next development phase.
-    </p>
-
-    <p class="notice">
-      This portal is currently a preview.
-      It does not yet accept or publish business listings.
-    </p>
-
+  <div class="card">
+    <h3>Customer orders</h3>
+    <div id="sellerOrders" class="empty">Your orders will appear here.</div>
   </div>
 
 </section>
@@ -583,7 +533,20 @@
 
 
   <!-- RIDER REGISTRATIONS -->
+<div class="card">
+  <h3>Business approval requests</h3>
+  <div id="adminBusinesses" class="empty">No business requests loaded.</div>
+</div>
 
+<div class="card">
+  <h3>Marketplace listing approvals</h3>
+  <div id="adminListings" class="empty">No listings loaded.</div>
+</div>
+
+<div class="card">
+  <h3>Marketplace orders</h3>
+  <div id="adminOrders" class="empty">No orders loaded.</div>
+</div>
   <div class="card">
 
     <h3 data-i18n="allRiders">
@@ -696,7 +659,7 @@ if (!window.supabase) {
 ===================================== -->
 
 <script src="./app.js?v=2"></script>
-
+<script src="./marketplace.js?v=1"></script>
 
 <!-- =====================================
      PWA SERVICE WORKER
