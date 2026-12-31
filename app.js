@@ -56,6 +56,8 @@
     heading: $("authHeading")
   };
 
+  $("authForm").addEventListener("submit", event => event.preventDefault());
+
   const form = {
     booking: $("bookingForm"),
     rider: $("riderForm"),
