@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,12 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <meta name="theme-color" content="#173d35">
-  <meta name="description" content="TAG TAKAL — local mobility, delivery and commerce for Dir.">
+  <meta name="description" content="TAG TAKAL — mobility, delivery, commerce and local services in one connected platform.">
 
-  <title>TAG TAKAL</title>
+  <meta name="application-name" content="TAG TAKAL">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <title>TAG TAKAL — Your Journey. Your Local Connection.</title>
 
   <!-- PWA -->
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./favicon.ico">
 
   <!-- Main stylesheet -->
   <link rel="stylesheet" href="./style.css">
@@ -18,9 +23,15 @@
 
 <body>
 
+<!-- =====================================
+     HEADER
+===================================== -->
+
 <header class="topbar">
+
   <div class="brand">
     <div class="brandmark">T</div>
+
     <div>
       <strong>TAG TAKAL</strong>
       <small>Your Journey. Your Local Connection.</small>
@@ -32,252 +43,620 @@
     <option value="ps">پښتو</option>
     <option value="ur">اردو</option>
   </select>
+
 </header>
+
 
 <main>
 
-  <!-- HERO SECTION -->
-  <section class="hero">
-    <p class="eyebrow" data-i18n="local">BUILT FOR DIR</p>
+<!-- =====================================
+     HERO SECTION
+===================================== -->
 
-    <h1 data-i18n="welcome">
-      Move around. Send anything. Shop local.
-    </h1>
+<section class="hero">
 
-    <p data-i18n="intro">
-      One local platform connecting people, riders and shops across Dir.
+  <p class="eyebrow">
+    YOUR LOCAL CONNECTION
+  </p>
+
+  <h1>
+    Move around. Send anything. Shop local.
+  </h1>
+
+  <p>
+    One connected platform for transportation,
+    deliveries, businesses, shopping and everyday services.
+  </p>
+
+  <div class="location-pill">
+    ● <span data-i18n="pilot">Pilot concept · Wari, Upper Dir</span>
+  </div>
+
+</section>
+
+
+<!-- =====================================
+     AUTHENTICATION
+===================================== -->
+
+<!--
+  Authentication is managed by app.js.
+  Keep its existing dynamically generated authentication
+  interface and Supabase integration intact.
+-->
+
+
+<!-- =====================================
+     MAIN NAVIGATION
+===================================== -->
+
+<nav class="tabs" aria-label="Platform portals">
+
+  <button class="tab active"
+    data-tab="customer"
+    data-i18n="customer">
+    Customer
+  </button>
+
+  <button class="tab"
+    data-tab="rider"
+    data-i18n="rider">
+    Rider
+  </button>
+
+  <button class="tab"
+    data-tab="seller">
+    Seller / Business
+  </button>
+
+  <button class="tab"
+    data-tab="admin"
+    data-i18n="admin">
+    Admin
+  </button>
+
+</nav>
+
+
+<!-- =====================================
+     CUSTOMER PORTAL
+===================================== -->
+
+<section id="customer" class="panel active">
+
+  <h2 data-i18n="bookService">
+    What do you need?
+  </h2>
+
+  <div class="service-grid">
+
+    <button class="service selected"
+      data-service="ride">
+
+      <span>🏍️</span>
+
+      <b data-i18n="ride">Ride</b>
+
+      <small data-i18n="rideDesc">
+        Motorcycle transport
+      </small>
+
+    </button>
+
+
+    <button class="service"
+      data-service="delivery">
+
+      <span>📦</span>
+
+      <b data-i18n="delivery">Delivery</b>
+
+      <small data-i18n="deliveryDesc">
+        Send a parcel or item
+      </small>
+
+    </button>
+
+
+    <button class="service"
+      data-service="shops">
+
+      <span>🏪</span>
+
+      <b data-i18n="shops">Local shops</b>
+
+      <small data-i18n="shopsDesc">
+        Request items from a shop
+      </small>
+
+    </button>
+
+  </div>
+
+
+  <!-- CUSTOMER BOOKING FORM -->
+
+  <form id="bookingForm" class="card">
+
+    <h3>Make a request</h3>
+
+    <label>
+      <span data-i18n="yourName">Your name</span>
+
+      <input
+        name="name"
+        required
+        maxlength="60"
+        placeholder="Enter your name">
+    </label>
+
+
+    <label>
+      <span data-i18n="phone">Mobile number</span>
+
+      <input
+        name="phone"
+        type="tel"
+        required
+        inputmode="tel"
+        maxlength="20"
+        placeholder="03xx xxxxxxx">
+    </label>
+
+
+    <label>
+      <span data-i18n="pickup">Pickup / current location</span>
+
+      <input
+        name="pickup"
+        required
+        maxlength="120"
+        placeholder="e.g. Wari Bazaar">
+    </label>
+
+
+    <label>
+      <span data-i18n="destination">
+        Destination / delivery address
+      </span>
+
+      <input
+        name="destination"
+        required
+        maxlength="120"
+        placeholder="Where should it go?">
+    </label>
+
+
+    <label>
+      <span data-i18n="details">
+        Extra details (optional)
+      </span>
+
+      <textarea
+        name="details"
+        rows="3"
+        maxlength="300"
+        placeholder="Describe your request">
+      </textarea>
+    </label>
+
+
+    <button class="primary"
+      type="submit"
+      data-i18n="sendRequest">
+
+      Submit request
+
+    </button>
+
+
+    <p class="notice" data-i18n="fareNotice">
+      This is a request only. Confirm the fare,
+      availability and rider details before proceeding.
     </p>
 
-    <div class="location-pill">
-      ● <span data-i18n="pilot">Pilot concept · Wari, Upper Dir</span>
+  </form>
+
+
+  <!-- CUSTOMER REQUEST HISTORY -->
+
+  <div class="card">
+
+    <h3 data-i18n="myRequests">
+      My requests
+    </h3>
+
+    <div id="customerRequests"
+      class="empty"
+      data-i18n="noRequests">
+
+      No requests yet.
+
     </div>
-  </section>
 
-  <!-- NAVIGATION -->
-  <nav class="tabs" aria-label="App sections">
+  </div>
 
-    <button class="tab active"
-      data-tab="customer"
-      data-i18n="customer">
-      Customer
-    </button>
 
-    <button class="tab"
-      data-tab="rider"
-      data-i18n="rider">
-      Rider
-    </button>
+  <!-- =====================================
+       PLATFORM MARKETPLACE
+  ===================================== -->
 
-    <button class="tab"
-      data-tab="admin"
-      data-i18n="admin">
-      Admin
-    </button>
+  <section class="card">
 
-  </nav>
+    <h2>Explore the marketplace</h2>
 
-  <!-- CUSTOMER PORTAL -->
-  <section id="customer" class="panel active">
+    <p class="muted">
+      Discover businesses and services through one platform.
+    </p>
 
-    <h2 data-i18n="bookService">What do you need?</h2>
 
     <div class="service-grid">
 
-      <button class="service selected" data-service="ride">
-        <span>🏍️</span>
-        <b data-i18n="ride">Ride</b>
-        <small data-i18n="rideDesc">Motorcycle transport</small>
-      </button>
-
-      <button class="service" data-service="delivery">
-        <span>📦</span>
-        <b data-i18n="delivery">Delivery</b>
-        <small data-i18n="deliveryDesc">Send a parcel or item</small>
-      </button>
-
-      <button class="service" data-service="shops">
-        <span>🏪</span>
-        <b data-i18n="shops">Local shops</b>
-        <small data-i18n="shopsDesc">Request items from a shop</small>
-      </button>
-
-    </div>
-
-    <form id="bookingForm" class="card">
-
-      <label>
-        <span data-i18n="yourName">Your name</span>
-        <input name="name" required maxlength="60" placeholder="Name">
-      </label>
-
-      <label>
-        <span data-i18n="phone">Mobile number</span>
-        <input name="phone" required inputmode="tel"
-          maxlength="20" placeholder="03xx xxxxxxx">
-      </label>
-
-      <label>
-        <span data-i18n="pickup">Pickup / current location</span>
-        <input name="pickup" required maxlength="120"
-          placeholder="e.g. Wari Bazaar">
-      </label>
-
-      <label>
-        <span data-i18n="destination">Destination / delivery address</span>
-        <input name="destination" required maxlength="120"
-          placeholder="Where should it go?">
-      </label>
-
-      <label>
-        <span data-i18n="details">Extra details (optional)</span>
-        <textarea name="details" rows="2" maxlength="300"
-          placeholder="Item, shop or other details"></textarea>
-      </label>
-
-      <button class="primary" type="submit" data-i18n="sendRequest">
-        Submit request
-      </button>
-
-      <p class="notice" data-i18n="fareNotice">
-        This is a request only. Confirm the fare and rider details before proceeding.
-      </p>
-
-    </form>
-
-    <div class="card">
-      <h3 data-i18n="myRequests">Requests on this device</h3>
-      <div id="customerRequests" class="empty" data-i18n="noRequests">
-        No requests yet.
+      <div class="service">
+        <span>🍔</span>
+        <b>Food & Restaurants</b>
+        <small>Restaurants, cafes and food businesses</small>
       </div>
+
+      <div class="service">
+        <span>🔧</span>
+        <b>Spare Parts</b>
+        <small>Motorcycle and vehicle spare parts</small>
+      </div>
+
+      <div class="service">
+        <span>🚗</span>
+        <b>Vehicle Showrooms</b>
+        <small>Vehicle listings and dealerships</small>
+      </div>
+
+      <div class="service">
+        <span>🏠</span>
+        <b>Property</b>
+        <small>Houses, land and rental listings</small>
+      </div>
+
+      <div class="service">
+        <span>🛠️</span>
+        <b>Local Services</b>
+        <small>Repair, maintenance and other services</small>
+      </div>
+
+      <div class="service">
+        <span>🛍️</span>
+        <b>General Shopping</b>
+        <small>Local products and businesses</small>
+      </div>
+
     </div>
+
+    <p class="notice">
+      These marketplace categories are part of the platform roadmap.
+      Business listings and ordering will be activated in phases.
+    </p>
 
   </section>
 
-  <!-- RIDER PORTAL -->
-  <section id="rider" class="panel">
+</section>
 
-    <h2 data-i18n="riderPortal">Rider portal</h2>
 
-    <p class="muted" data-i18n="riderIntro">
-      Register your interest to join the TAG TAKAL pilot network.
-    </p>
+<!-- =====================================
+     RIDER PORTAL
+===================================== -->
 
-    <form id="riderForm" class="card">
+<section id="rider" class="panel">
 
-      <label>
-        <span data-i18n="fullName">Full name</span>
-        <input name="name" required maxlength="60">
-      </label>
+  <h2 data-i18n="riderPortal">
+    Rider portal
+  </h2>
 
-      <label>
-        <span data-i18n="mobile">Mobile number</span>
-        <input name="phone" required inputmode="tel" maxlength="20">
-      </label>
+  <p class="muted" data-i18n="riderIntro">
+    Register your interest to join the TAG TAKAL pilot network.
+  </p>
 
-      <label>
-        <span data-i18n="area">Operating area</span>
-        <select name="area">
-          <option>Wari</option>
-          <option>Dir City</option>
-          <option>Timergara</option>
-          <option>Other</option>
-        </select>
-      </label>
 
-      <label>
-        <span data-i18n="vehicle">Vehicle type</span>
-        <select name="vehicle">
-          <option>Motorcycle</option>
-          <option>Taxi</option>
-        </select>
-      </label>
+  <form id="riderForm" class="card">
 
-      <label>
-        <span data-i18n="availability">Availability</span>
-        <select name="availability">
-          <option>Available</option>
-          <option>Unavailable</option>
-        </select>
-      </label>
+    <h3>Rider registration</h3>
 
-      <button class="primary" type="submit" data-i18n="register">
-        Register interest
-      </button>
 
-      <p class="notice" data-i18n="privacyNotice">
-        Do not submit CNIC images, licence photos or sensitive documents through this demo.
-      </p>
+    <label>
+      <span data-i18n="fullName">Full name</span>
 
-    </form>
+      <input
+        name="name"
+        required
+        maxlength="60">
+    </label>
 
-    <div class="card">
-      <h3 data-i18n="riderRequests">Local demo requests</h3>
-      <div id="riderRequests" class="empty" data-i18n="noRequests">
-        No requests yet.
-      </div>
-    </div>
 
-  </section>
+    <label>
+      <span data-i18n="mobile">Mobile number</span>
 
-  <!-- ADMIN PORTAL -->
-  <section id="admin" class="panel">
+      <input
+        name="phone"
+        type="tel"
+        required
+        inputmode="tel"
+        maxlength="20">
+    </label>
 
-    <h2 data-i18n="adminDesk">Admin desk</h2>
 
-    <p class="notice warning" data-i18n="adminWarning">
-      Demo only: this panel has no login or access control.
-      Do not publish real customer data here.
-    </p>
+    <label>
+      <span data-i18n="area">Operating area</span>
 
-    <div class="stats">
+      <select name="area">
+        <option>Wari</option>
+        <option>Dir City</option>
+        <option>Timergara</option>
+        <option>Other</option>
+      </select>
+    </label>
 
-      <div class="stat">
-        <strong id="bookingCount">0</strong>
-        <small data-i18n="bookings">Bookings</small>
-      </div>
 
-      <div class="stat">
-        <strong id="riderCount">0</strong>
-        <small data-i18n="riders">Riders</small>
-      </div>
+    <label>
+      <span data-i18n="vehicle">Vehicle type</span>
 
-    </div>
+      <select name="vehicle">
+        <option>Motorcycle</option>
+        <option>Taxi</option>
+      </select>
+    </label>
 
-    <div class="card">
-      <h3 data-i18n="allBookings">Booking requests</h3>
-      <div id="adminBookings" class="empty" data-i18n="noRequests">
-        No requests yet.
-      </div>
-    </div>
 
-    <div class="card">
-      <h3 data-i18n="allRiders">Rider registrations</h3>
-      <div id="adminRiders" class="empty" data-i18n="noRiders">
-        No rider registrations yet.
-      </div>
-    </div>
+    <label>
+      <span data-i18n="availability">Availability</span>
 
-    <button id="clearData" class="danger" data-i18n="clearDemo">
-      Clear demo data on this device
+      <select name="availability">
+        <option>Available</option>
+        <option>Unavailable</option>
+      </select>
+    </label>
+
+
+    <button class="primary"
+      type="submit"
+      data-i18n="register">
+
+      Register interest
+
     </button>
 
-  </section>
+
+    <p class="notice" data-i18n="privacyNotice">
+      Do not submit CNIC images, licence photos
+      or sensitive documents through this form.
+    </p>
+
+  </form>
+
+
+  <!-- RIDER REQUESTS -->
+
+  <div class="card">
+
+    <h3 data-i18n="riderRequests">
+      Local rider requests
+    </h3>
+
+    <div id="riderRequests"
+      class="empty"
+      data-i18n="noRequests">
+
+      No requests yet.
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =====================================
+     SELLER / BUSINESS PORTAL
+===================================== -->
+
+<section id="seller" class="panel">
+
+  <h2>Seller & Business Portal</h2>
+
+  <p class="muted">
+    Bring your local business to TAG TAKAL.
+  </p>
+
+
+  <div class="card">
+
+    <h3>🏪 Digital Shopfronts</h3>
+
+    <p>
+      Businesses will be able to create digital storefronts,
+      display products, receive customer enquiries
+      and manage their listings.
+    </p>
+
+  </div>
+
+
+  <div class="card">
+
+    <h3>Available business categories</h3>
+
+    <ul>
+      <li>General stores and retail shops</li>
+      <li>Restaurants and food businesses</li>
+      <li>Motorcycle and vehicle spare parts</li>
+      <li>Vehicle showrooms</li>
+      <li>Real estate and property</li>
+      <li>Local professional services</li>
+    </ul>
+
+  </div>
+
+
+  <div class="card">
+
+    <h3>Business registration</h3>
+
+    <p>
+      Seller registration and business verification
+      will be introduced in the next development phase.
+    </p>
+
+    <p class="notice">
+      This portal is currently a preview.
+      It does not yet accept or publish business listings.
+    </p>
+
+  </div>
+
+</section>
+
+
+<!-- =====================================
+     ADMIN PORTAL
+===================================== -->
+
+<section id="admin" class="panel">
+
+  <h2 data-i18n="adminDesk">
+    Admin desk
+  </h2>
+
+
+  <p class="notice warning"
+    data-i18n="adminWarning">
+
+    Administrator access is restricted.
+    Only authorized administrator accounts should
+    access management functions.
+
+  </p>
+
+
+  <!-- STATISTICS -->
+
+  <div class="stats">
+
+    <div class="stat">
+
+      <strong id="bookingCount">0</strong>
+
+      <small data-i18n="bookings">
+        Bookings
+      </small>
+
+    </div>
+
+
+    <div class="stat">
+
+      <strong id="riderCount">0</strong>
+
+      <small data-i18n="riders">
+        Riders
+      </small>
+
+    </div>
+
+  </div>
+
+
+  <!-- BOOKINGS -->
+
+  <div class="card">
+
+    <h3 data-i18n="allBookings">
+      Booking requests
+    </h3>
+
+    <div id="adminBookings"
+      class="empty"
+      data-i18n="noRequests">
+
+      No requests yet.
+
+    </div>
+
+  </div>
+
+
+  <!-- RIDER REGISTRATIONS -->
+
+  <div class="card">
+
+    <h3 data-i18n="allRiders">
+      Rider registrations
+    </h3>
+
+    <div id="adminRiders"
+      class="empty"
+      data-i18n="noRiders">
+
+      No rider registrations yet.
+
+    </div>
+
+  </div>
+
+
+  <!-- ADMIN DATA MANAGEMENT -->
+
+  <button
+    id="clearData"
+    class="danger"
+    type="button"
+    data-i18n="clearDemo">
+
+    Clear demo data on this device
+
+  </button>
+
+</section>
 
 </main>
 
-<!-- FOOTER -->
+
+<!-- =====================================
+     FOOTER
+===================================== -->
+
 <footer>
+
   <strong>TAG TAKAL</strong>
+
+  <p>
+    Your Journey. Your Local Connection.
+  </p>
+
   <span data-i18n="footer">
-    Independent local pilot concept. Not yet a live transport service.
+    Independent local pilot concept.
+    Not yet a live transport service.
   </span>
+
+  <p>
+    <small>
+      © 2026 TAG TAKAL. All rights reserved.
+    </small>
+  </p>
+
 </footer>
 
-<!-- SUPABASE LIBRARY -->
+
+<!-- =====================================
+     SUPABASE LIBRARY
+===================================== -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- SUPABASE INITIALIZATION -->
+
+<!-- =====================================
+     SUPABASE INITIALIZATION
+===================================== -->
+
 <script>
+
 "use strict";
 
 const SUPABASE_URL =
@@ -286,45 +665,75 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   "sb_publishable_R3AHOVHh-O9RZGxef8q9oQ_LNkDUYcn";
 
-if (!window.supabase) {
-  console.error("Supabase library failed to load.");
-  alert("Connection error. Please refresh TAG TAKAL.");
-} else {
 
-  window.supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+if (!window.supabase) {
+
+  console.error("Supabase library failed to load.");
+
+  alert(
+    "Connection error. Please refresh TAG TAKAL."
   );
 
-  console.log("TAG TAKAL Supabase client initialized!");
+} else {
+
+  window.supabaseClient =
+    window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+  console.log(
+    "TAG TAKAL Supabase client initialized!"
+  );
 
 }
+
 </script>
 
-<!-- APPLICATION JAVASCRIPT -->
+
+<!-- =====================================
+     APPLICATION JAVASCRIPT
+===================================== -->
+
 <script src="./app.js?v=2"></script>
 
-<!-- PWA SERVICE WORKER -->
+
+<!-- =====================================
+     PWA SERVICE WORKER
+===================================== -->
+
 <script>
+
 if ("serviceWorker" in navigator) {
 
   window.addEventListener("load", () => {
 
     navigator.serviceWorker.register("./sw.js")
+
       .then(registration => {
+
         console.log(
           "TAG TAKAL service worker registered:",
           registration.scope
         );
+
       })
+
       .catch(error => {
-        console.error("Service worker error:", error);
+
+        console.error(
+          "Service worker error:",
+          error
+        );
+
       });
 
   });
 
 }
+
 </script>
+
 
 </body>
 </html>
