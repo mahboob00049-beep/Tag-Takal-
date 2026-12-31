@@ -267,7 +267,7 @@ tabs.forEach(tab => {
 // SERVICE SELECTION
 // ==========================================
 
-document.querySelectorAll(".service").forEach(button => {
+document.querySelectorAll("[data-service]").forEach(button => {
   button.addEventListener("click", () => {
     selectedService = button.dataset.service;
 
