@@ -446,6 +446,7 @@
         item.classList.toggle("selected", item === button);
       });
       $("serviceRequestHeading").textContent = "Request: " + helpLabels[selectedHelpCategory];
+      $("serviceRequestForm").hidden = false;
       $("serviceRequestForm").scrollIntoView({behavior:"smooth",block:"center"});
     });
   });
