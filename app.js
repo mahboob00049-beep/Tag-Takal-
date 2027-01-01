@@ -208,6 +208,14 @@
       $("seller").scrollIntoView({behavior:"smooth",block:"start"});
     });
   });
+  document.querySelectorAll("[data-open-vacancies]").forEach(button => {
+    button.addEventListener("click", () => {
+      openPanel("customer");
+      $("bookingForm").hidden = true;
+      $("vacanciesSection").scrollIntoView({behavior:"smooth",block:"start"});
+      document.dispatchEvent(new CustomEvent("tagtakal:refresh-vacancies"));
+    });
+  });
   document.querySelectorAll("[data-open-showrooms]").forEach(button => {
     button.addEventListener("click", () => {
       if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
