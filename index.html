@@ -10,7 +10,7 @@
   <title>TAG TAKAL — Your Journey. Your Local Connection.</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./favicon.ico">
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -38,8 +38,21 @@
 
 
 
-    <p class="portal-heading">More options</p>
-    <nav class="tabs" aria-label="Additional portals">
+    <section id="serviceDashboard" class="dashboard" hidden aria-label="Choose a service">
+      <div class="dashboard-heading"><div><p class="eyebrow">WELCOME TO TAG TAKAL</p><h2>What would you like to do?</h2></div><span class="pilot-chip">Wari pilot</span></div>
+      <div class="dashboard-grid">
+        <button class="dashboard-tile tile-main" type="button" data-open-service="customer"><span class="tile-icon">🏍️</span><b>Customer</b><small>Book a ride or delivery</small></button>
+        <button class="dashboard-tile" type="button" data-open-service="rider"><span class="tile-icon">🛵</span><b>Rider</b><small>Join as a driver</small></button>
+        <button class="dashboard-tile" type="button" data-open-service="seller"><span class="tile-icon">🏪</span><b>Local Shop</b><small>Manage your shop</small></button>
+        <button class="dashboard-tile" type="button" data-open-help="electrician"><span class="tile-icon">💡</span><b>Electrician</b><small>Electrical help</small></button>
+        <button class="dashboard-tile" type="button" data-open-help="plumber"><span class="tile-icon">🚰</span><b>Plumber</b><small>Water and pipe help</small></button>
+      </div>
+      <div class="dashboard-shortcuts">
+        <button type="button" data-dashboard-action="activity">▤ &nbsp; My requests and activity</button>
+        <button type="button" data-dashboard-action="account">● &nbsp; My account</button>
+      </div>
+    </section>
+    <nav class="tabs" aria-label="Portals" hidden>
       <button class="tab active" type="button" data-tab="customer">Customer</button>
       <button class="tab" type="button" data-tab="rider">Rider</button>
       <button class="tab" type="button" data-tab="seller">Seller / Business</button>
@@ -54,7 +67,7 @@
         <button class="service" type="button" data-service="shops"><span>🏪</span><b>Local shops</b><small>Request items from a shop</small></button>
       </div>
 
-      <form id="bookingForm" class="card">
+      <form id="bookingForm" class="card" hidden>
         <h3>Make a request</h3>
         <label><span>Your name</span><input name="name" maxlength="60" required placeholder="Enter your name"></label>
         <label><span>Mobile number</span><input name="phone" type="tel" inputmode="tel" maxlength="20" required placeholder="03xx xxxxxxx"></label>
@@ -65,7 +78,7 @@
         <p class="notice">This is a request only. Confirm the fare, availability and rider details before proceeding. No online payment is collected in this pilot.</p>
       </form>
 
-      <div class="card"><h3>My requests</h3><div id="customerRequests" class="empty">Log in to view your requests.</div></div>
+      <div class="card activity-card" id="customerActivity" hidden><h3>My requests</h3><div id="customerRequests" class="empty">Log in to view your requests.</div></div>
 
       <section class="card" id="localHelp">
         <h2>Home & Vehicle Services</h2>
@@ -86,7 +99,7 @@
           <p class="notice">Your request goes to TAG TAKAL for coordination. A professional is not confirmed until availability is checked.</p>
           <p id="serviceRequestMessage" class="form-message" role="status" aria-live="polite"></p>
         </form>
-        <div class="card"><h3>My service requests</h3><div id="myServiceRequests" class="empty">Log in to view your requests.</div></div>
+        <div class="card activity-card" id="serviceActivity" hidden><h3>My service requests</h3><div id="myServiceRequests" class="empty">Log in to view your requests.</div></div>
       </section>
 
 
@@ -146,7 +159,7 @@
         <div class="card"><h3>Marketplace orders</h3><div id="adminOrders" class="empty">No orders loaded.</div></div>
       </div>
     </section>
-    <section id="authPanel" class="card" aria-labelledby="authHeading">
+    <section id="authPanel" class="card auth-card" aria-labelledby="authHeading">
       <h2 id="authHeading">Account access</h2>
       <p class="muted">Create an account or log in to make requests, join as a rider, or manage a business.</p>
       <form id="authForm">
@@ -171,10 +184,10 @@
   </main>
 
 
-  <nav class="bottom-nav" id="mainBottomNav" aria-label="Main navigation">
-    <button type="button" class="bottom-nav-item active" data-nav-target="customer">⌂<span>Home</span></button>
+  <nav class="bottom-nav" id="mainBottomNav" aria-label="Main navigation" hidden>
+    <button type="button" class="bottom-nav-item active" data-nav-target="serviceDashboard">⌂<span>Home</span></button>
     <button type="button" class="bottom-nav-item" data-nav-target="localHelp">🧰<span>Services</span></button>
-    <button type="button" class="bottom-nav-item" data-nav-target="customerRequests">▤<span>Activity</span></button>
+    <button type="button" class="bottom-nav-item" data-nav-target="customerActivity">▤<span>Activity</span></button>
     <button type="button" class="bottom-nav-item" data-nav-target="authPanel">●<span>Account</span></button>
   </nav>
   <footer>
@@ -198,7 +211,7 @@
     }
   </script>
   <script src="./translations.js?v=4"></script>
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=11"></script>
   <script src="./marketplace.js?v=2"></script>
   <script src="./mobility.js?v=2"></script>
   <script>
