@@ -196,6 +196,7 @@
     status("Your TAG TAKAL account is active.");
     loadMyBookings();
     loadMyRider();
+    loadMyServiceRequests();
     if (window.TAG_TAKAL.refreshMarketplace) window.TAG_TAKAL.refreshMarketplace();
     openPanel("customer");
     if (form.booking.elements.pickup.value.trim()) {
@@ -416,6 +417,130 @@
     }
   });
 
+
+  let selectedHelpCategory = "electrician";
+  const helpLabels = {
+    electrician: "Electrician",
+    plumber: "Plumber",
+    mechanic: "Mechanic",
+    other: "Other local service"
+  };
+  document.querySelectorAll("[data-help-category]").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedHelpCategory = button.dataset.helpCategory;
+      document.querySelectorAll("[data-help-category]").forEach(item => {
+        item.classList.toggle("selected", item === button);
+      });
+      $("serviceRequestHeading").textContent = "Request: " + helpLabels[selectedHelpCategory];
+      $("serviceRequestForm").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  });
+
+  $("serviceRequestForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const requestForm = event.currentTarget;
+    const values = Object.fromEntries(new FormData(requestForm).entries());
+    const name = String(values.name || currentProfile?.full_name || "").trim();
+    const phone = String(values.phone || currentProfile?.phone || currentUser?.phone || "").trim();
+    const issue = String(values.issue || "").trim();
+    const location = String(values.location || "").trim();
+    const message = $("serviceRequestMessage");
+    if (!name || !phone || !issue || !location) {
+      message.textContent = "Please complete all fields.";
+      return;
+    }
+    if (!currentUser) {
+      auth.name.value = name;
+      auth.identifier.value = phone;
+      message.textContent = "Your details are ready. Log in or create an account to send this request.";
+      $("authPanel").scrollIntoView({behavior:"smooth",block:"center"});
+      auth.identifier.focus({preventScroll:true});
+      return;
+    }
+    const submit = requestForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    message.textContent = "Sending your request…";
+    try {
+      const {error} = await db.from("service_requests").insert({
+        customer_id: currentUser.id,
+        customer_name: name,
+        customer_phone: phone,
+        category: selectedHelpCategory,
+        issue_description: issue,
+        location
+      });
+      if(error) throw error;
+      requestForm.reset();
+      message.textContent = "Your request has been sent. TAG TAKAL will coordinate with you.";
+      await loadMyServiceRequests();
+      if(isAdmin()) await loadAdminServiceRequests();
+    } catch(error) {
+      console.error("Service request:",error);
+      message.textContent = "Could not send request: " + error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  async function loadMyServiceRequests() {
+    const box = $("myServiceRequests");
+    if(!box || !currentUser) return;
+    const {data,error} = await db.from("service_requests").select("*")
+      .eq("customer_id",currentUser.id).order("created_at",{ascending:false});
+    box.replaceChildren();
+    if(error) { box.textContent = "Could not load requests: " + error.message; return; }
+    if(!data?.length) { box.textContent = "No service requests yet."; return; }
+    data.forEach(item => {
+      const card = element("div","card");
+      card.append(
+        element("h3","",helpLabels[item.category] || item.category),
+        element("p","","Problem: " + item.issue_description),
+        element("p","","Location: " + item.location),
+        element("p","","Status: " + item.status.replaceAll("_"," ")),
+        element("small","",formatDate(item.created_at))
+      );
+      box.appendChild(card);
+    });
+  }
+
+  async function loadAdminServiceRequests() {
+    const box = $("adminServiceRequests");
+    if(!box || !isAdmin()) return;
+    const {data,error} = await db.from("service_requests").select("*")
+      .order("created_at",{ascending:false});
+    box.replaceChildren();
+    if(error) { box.textContent = "Could not load service requests: " + error.message; return; }
+    if(!data?.length) { box.textContent = "No service requests yet."; return; }
+    data.forEach(item => {
+      const card = element("div","card");
+      card.append(
+        element("h3","",helpLabels[item.category] || item.category),
+        element("p","","Customer: " + item.customer_name),
+        element("p","","Phone: " + item.customer_phone),
+        element("p","","Problem: " + item.issue_description),
+        element("p","","Location: " + item.location),
+        element("p","","Current status: " + item.status.replaceAll("_"," "))
+      );
+      const select = document.createElement("select");
+      ["pending","assigned","in_progress","completed","cancelled"].forEach(status => {
+        const option = document.createElement("option");
+        option.value=status; option.textContent=status.replaceAll("_"," ");
+        option.selected=item.status===status; select.appendChild(option);
+      });
+      const update=element("button","primary","Update request");
+      update.type="button";
+      update.addEventListener("click",async()=>{
+        update.disabled=true;
+        const {error:updateError}=await db.from("service_requests")
+          .update({status:select.value}).eq("id",item.id);
+        if(updateError) { alert("Could not update: "+updateError.message); update.disabled=false; return; }
+        await loadAdminServiceRequests();
+      });
+      card.append(select,update);
+      box.appendChild(card);
+    });
+  }
+
   form.booking.addEventListener("submit", async event => {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(form.booking).entries());
@@ -561,6 +686,7 @@
   async function loadAdminData() {
     if (!isAdmin()) return;
     try {
+      await loadAdminServiceRequests();
       const [bookingResult, riderResult] = await Promise.all([
         db.from("bookings").select("*").order("created_at", { ascending: false }),
         db.from("riders").select("*").order("created_at", { ascending: false })
