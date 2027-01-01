@@ -191,6 +191,23 @@
       if (panel) panel.scrollIntoView({behavior:"smooth",block:"start"});
     });
   });
+  document.querySelectorAll("[data-open-market-category]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+      openPanel("customer");
+      $("bookingForm").hidden = true;
+      $("marketplaceCategory").value = button.dataset.openMarketCategory;
+      $("marketplaceCategory").dispatchEvent(new Event("change"));
+      $("marketplace").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+  document.querySelectorAll("[data-open-professional]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+      openPanel("seller");
+      $("seller").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
   document.querySelectorAll("[data-open-showrooms]").forEach(button => {
     button.addEventListener("click", () => {
       if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
