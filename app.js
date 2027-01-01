@@ -150,11 +150,15 @@
     if (!button) return;
     const target = document.getElementById(button.dataset.navTarget);
     if (!target) return;
-    if (button.dataset.navTarget === "customer" ||
-        button.dataset.navTarget === "localHelp" ||
-        button.dataset.navTarget === "customerRequests") {
+    const navTarget = button.dataset.navTarget;
+    if (navTarget === "localHelp" || navTarget === "customerActivity" || navTarget === "serviceDashboard") {
       openPanel("customer");
     }
+    if (navTarget === "customerActivity") {
+      $("customerActivity").hidden = false;
+      $("serviceActivity").hidden = false;
+    }
+    if (navTarget === "authPanel") $("authPanel").hidden = false;
     target.scrollIntoView({behavior:"smooth",block:"start"});
     bottomNav.querySelectorAll(".bottom-nav-item").forEach(item =>
       item.classList.toggle("active", item === button)
@@ -235,6 +239,7 @@
     $("adminContent").hidden = true;
     syncAdminVisibility();
     $("authPanel").hidden = false;
+    panels.forEach(panel => panel.classList.remove("active"));
     status("Log in or create an account to access TAG TAKAL services.");
   }
 
@@ -259,13 +264,15 @@
     $("authPanel").hidden = true;
     $("customerActivity").hidden = true;
     $("serviceActivity").hidden = true;
+    panels.forEach(panel => panel.classList.remove("active"));
     syncAdminVisibility();
     status("Your TAG TAKAL account is active.");
     loadMyBookings();
     loadMyRider();
     loadMyServiceRequests();
     if (window.TAG_TAKAL.refreshMarketplace) window.TAG_TAKAL.refreshMarketplace();
-    openPanel("customer");
+    panels.forEach(panel => panel.classList.remove("active"));
+    tabs.forEach(tab => tab.classList.remove("active"));
     document.querySelectorAll("[data-service]").forEach(item => item.classList.remove("selected"));
     $("bookingForm").hidden = true;
   }
