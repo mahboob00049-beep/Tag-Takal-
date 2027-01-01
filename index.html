@@ -10,7 +10,7 @@
   <title>TAG TAKAL — Your Journey. Your Local Connection.</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./favicon.ico">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -36,27 +36,7 @@
       <div class="location-pill">● <span data-i18n="pilot">First launch: Wari</span></div>
     </section>
 
-    <section id="authPanel" class="card" aria-labelledby="authHeading">
-      <h2 id="authHeading">Account access</h2>
-      <p class="muted">Create an account or log in to make requests, join as a rider, or manage a business.</p>
-      <form id="authForm">
-        <label id="authNameWrap"><span>Full name</span><input id="authName" name="full_name" autocomplete="name" maxlength="80" placeholder="Your full name"></label>
-        <label><span>Mobile number or email</span><input id="authIdentifier" name="identifier" autocomplete="username" required placeholder="03xx xxxxxxx or email@example.com"></label>
-        <label id="authPasswordWrap"><span>Password (minimum 8 characters)</span><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
-        <label id="authOtpWrap" hidden><span>Verification code</span><input id="authOtp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
-        <label id="authNewPasswordWrap" hidden><span>New password</span><input id="authNewPassword" type="password" minlength="8" autocomplete="new-password"></label>
-        <label id="authConfirmPasswordWrap" hidden><span>Confirm new password</span><input id="authConfirmPassword" type="password" minlength="8" autocomplete="new-password"></label>
-        <div class="auth-actions">
-          <button class="primary" id="registerButton" type="button">Create account</button>
-          <button class="primary" id="loginButton" type="button">Log in</button>
-          <button class="primary" id="verifyButton" type="button" hidden>Verify code</button>
-          <button class="primary" id="forgotPasswordButton" type="button">Forgot password?</button>
-          <button class="primary" id="resetPasswordButton" type="button" hidden>Save new password</button>
-          <button class="danger" id="logoutButton" type="button" hidden>Log out</button>
-        </div>
-        <p id="authMessage" class="form-message" role="status" aria-live="polite">You can explore the portals without logging in.</p>
-      </form>
-    </section>
+
 
     <p class="portal-heading">More options</p>
     <nav class="tabs" aria-label="Additional portals">
@@ -166,6 +146,28 @@
         <div class="card"><h3>Marketplace orders</h3><div id="adminOrders" class="empty">No orders loaded.</div></div>
       </div>
     </section>
+    <section id="authPanel" class="card" aria-labelledby="authHeading">
+      <h2 id="authHeading">Account access</h2>
+      <p class="muted">Create an account or log in to make requests, join as a rider, or manage a business.</p>
+      <form id="authForm">
+        <label id="authNameWrap"><span>Full name</span><input id="authName" name="full_name" autocomplete="name" maxlength="80" placeholder="Your full name"></label>
+        <label><span>Mobile number or email</span><input id="authIdentifier" name="identifier" autocomplete="username" required placeholder="03xx xxxxxxx or email@example.com"></label>
+        <label id="authPasswordWrap"><span>Password (minimum 8 characters)</span><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <label id="authOtpWrap" hidden><span>Verification code</span><input id="authOtp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+        <label id="authNewPasswordWrap" hidden><span>New password</span><input id="authNewPassword" type="password" minlength="8" autocomplete="new-password"></label>
+        <label id="authConfirmPasswordWrap" hidden><span>Confirm new password</span><input id="authConfirmPassword" type="password" minlength="8" autocomplete="new-password"></label>
+        <div class="auth-actions">
+          <button class="primary" id="registerButton" type="button">Create account</button>
+          <button class="primary" id="loginButton" type="button">Log in</button>
+          <button class="primary" id="verifyButton" type="button" hidden>Verify code</button>
+          <button class="primary" id="forgotPasswordButton" type="button">Forgot password?</button>
+          <button class="primary" id="resetPasswordButton" type="button" hidden>Save new password</button>
+          <button class="danger" id="logoutButton" type="button" hidden>Log out</button>
+        </div>
+        <p id="authMessage" class="form-message" role="status" aria-live="polite">You can explore the portals without logging in.</p>
+      </form>
+    </section>
+
   </main>
 
 
@@ -195,8 +197,8 @@
       );
     }
   </script>
-  <script src="./translations.js?v=3"></script>
-  <script src="./app.js?v=8"></script>
+  <script src="./translations.js?v=4"></script>
+  <script src="./app.js?v=9"></script>
   <script src="./marketplace.js?v=2"></script>
   <script src="./mobility.js?v=2"></script>
   <script>
