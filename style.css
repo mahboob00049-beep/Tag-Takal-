@@ -4,6 +4,7 @@
   color-scheme: light;
   --green: #173d35;
   --green-2: #176b4b;
+  --amber: #e9a52b;
   --ink: #20352f;
   --muted: #65756d;
   --line: #dce8e2;
@@ -20,7 +21,7 @@ body {
   line-height: 1.6;
 }
 button, input, select, textarea { font: inherit; }
-button { cursor: pointer; border: 0; border-radius: 8px; padding: 12px 18px; }
+button { cursor: pointer; border: 0; border-radius: 12px; padding: 14px 18px; min-height: 48px; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 3px solid #80b9a0;
   outline-offset: 2px;
@@ -61,7 +62,7 @@ main { width: min(1000px, 94%); margin: 25px auto; }
   display: flex; flex-direction: column; gap: 5px; color: var(--ink);
 }
 .service.selected { border-color: var(--green); background: #e5f1e9; }
-.service span { font-size: 26px; }
+.service span { font-size: 26px; }\n.service b { font-size: 1.15rem; }\n.service small { font-size: .9rem; }
 .card {
   background: var(--surface); padding: 20px; border-radius: 12px;
   margin: 16px 0; box-shadow: 0 2px 8px #0000000d;
@@ -73,7 +74,7 @@ input, select, textarea {
   border-radius: 7px; background: white; color: var(--ink);
 }
 textarea { resize: vertical; }
-.primary { background: var(--green-2); color: white; }
+.primary { background: var(--amber); color: #17251f; font-weight: 800; box-shadow: 0 2px 0 #b77a13; }
 .danger { background: #a83232; color: white; }
 .notice, .muted, .empty { color: var(--muted); }
 .notice { font-size: .9rem; }
@@ -97,6 +98,6 @@ footer span { display: block; }
   .hero { padding: 24px 18px; }
   .tabs { gap: 5px; }
   .tab { padding: 10px 5px; font-size: .82rem; }
-  .service-grid { grid-template-columns: 1fr; }
+  .service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }\n  .service { padding: 12px 5px; min-height: 112px; }\n  .service small { font-size: .72rem; line-height: 1.25; }\n  .service b { font-size: .95rem; }
   .card { padding: 16px; }
 }
