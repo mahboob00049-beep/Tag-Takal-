@@ -112,6 +112,8 @@
         <p class="notice">Do not submit CNIC images, licence photos or sensitive documents through this form.</p>
       </form>
       <div class="card"><h3>My rider application</h3><div id="riderRequests" class="empty">Log in to view your rider application.</div></div>
+      <div class="card"><h3>Available requests</h3><p class="muted">Only approved riders can view and accept pending requests.</p><div id="riderJobs" class="empty">Log in with your approved rider account.</div></div>
+      <div class="card"><h3>My active journeys</h3><p class="muted">Location sharing starts only when you press the button and grant browser permission. You can stop it at any time.</p><div id="riderActive" class="empty">No active journey.</div></div>
     </section>
 
     <section id="seller" class="panel">
@@ -163,6 +165,7 @@
   </script>
   <script src="./app.js?v=5"></script>
   <script src="./marketplace.js?v=2"></script>
+  <script src="./mobility.js?v=1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
