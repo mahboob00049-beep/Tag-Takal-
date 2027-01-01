@@ -236,3 +236,7 @@ button[type="submit"]:disabled { opacity: .65; cursor: wait; }
   #vacancyForm { grid-template-columns:1fr; }
   #vacancyForm label, #vacancyForm button, #vacancyForm .form-message { grid-column:1; }
 }
+
+
+/* Machinery category cards */
+.machinery-note { color:var(--muted); font-size:.9rem; }
