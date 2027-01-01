@@ -191,6 +191,16 @@
       if (panel) panel.scrollIntoView({behavior:"smooth",block:"start"});
     });
   });
+  document.querySelectorAll("[data-open-showrooms]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+      openPanel("customer");
+      $("bookingForm").hidden = true;
+      $("marketplaceCategory").value = "vehicles";
+      $("marketplaceCategory").dispatchEvent(new Event("change"));
+      $("marketplace").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
   document.querySelectorAll("[data-open-help]").forEach(button => {
     button.addEventListener("click", () => {
       if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
