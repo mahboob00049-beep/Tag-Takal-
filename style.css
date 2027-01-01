@@ -170,3 +170,22 @@ body { padding-bottom: 92px; }
   .dashboard-heading h2 { font-size:1.18rem; }
   .dashboard-shortcuts { flex-direction:column; }
 }
+
+/* Easypaisa-inspired account actions */
+.auth-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.auth-actions .primary {
+  background:#00a651;
+  color:#fff;
+  border:1px solid #008c45;
+  box-shadow:0 2px 0 #00783b;
+  font-weight:800;
+}
+.auth-actions .primary:hover { background:#008f46; }
+#forgotPasswordButton {
+  background:#fff;
+  color:#006b3f;
+  border:1px solid #00a651;
+  box-shadow:none;
+}
+#forgotPasswordButton:hover { background:#e7f7ed; }
+#logoutButton { background:#fff; color:#006b3f; border:1px solid #00a651; box-shadow:none; }
