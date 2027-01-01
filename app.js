@@ -196,7 +196,8 @@
       if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
       openPanel("customer");
       selectedHelpCategory = button.dataset.openHelp;
-      $("serviceRequestHeading").textContent = "Request: " + (selectedHelpCategory === "electrician" ? "Electrician" : "Plumber");
+      const helpLabels = { electrician: "Electrician", plumber: "Plumber", mechanic: "Mechanic", other: "Other Local Help" };
+      $("serviceRequestHeading").textContent = "Request: " + (helpLabels[selectedHelpCategory] || "Other Local Help");
       $("serviceRequestForm").hidden = false;
       $("serviceRequestForm").scrollIntoView({behavior:"smooth",block:"center"});
     });
