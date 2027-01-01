@@ -1,9 +1,10 @@
-const CACHE_NAME = "tag-takal-v3";
+const CACHE_NAME = "tag-takal-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
+  "./mobility.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png"
