@@ -624,7 +624,10 @@
           approve.addEventListener("click", async () => {
             approve.disabled = true;
             try {
-              const { error } = await db.from("riders").update({ approved: true }).eq("id", item.id);
+              const { error } = await db.rpc("set_rider_approval", {
+                p_rider_id: item.id,
+                p_approved: true
+              });
               if (error) throw error;
               await loadAdminData();
             } catch (error) {
