@@ -10,7 +10,7 @@
   <title>TAG TAKAL — Your Journey. Your Local Connection.</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./favicon.ico">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
   <header class="topbar">
@@ -96,7 +96,7 @@
           <button class="service" type="button" data-help-category="mechanic"><span>🔧</span><b>Mechanic</b><small>Vehicle problem</small></button>
           <button class="service" type="button" data-help-category="other"><span>🧰</span><b>Other help</b><small>Any local service</small></button>
         </div>
-        <form id="serviceRequestForm" class="card">
+        <form id="serviceRequestForm" class="card" hidden>
           <h3 id="serviceRequestHeading">Request a professional</h3>
           <label><span>What is the problem?</span><textarea name="issue" rows="3" maxlength="500" required placeholder="Describe the fault in simple words"></textarea></label>
           <label><span>Your location</span><input name="location" maxlength="180" required placeholder="Village, street or nearby landmark"></label>
@@ -195,8 +195,8 @@
       );
     }
   </script>
-  <script src="./translations.js?v=2"></script>
-  <script src="./app.js?v=7"></script>
+  <script src="./translations.js?v=3"></script>
+  <script src="./app.js?v=8"></script>
   <script src="./marketplace.js?v=2"></script>
   <script src="./mobility.js?v=2"></script>
   <script>
