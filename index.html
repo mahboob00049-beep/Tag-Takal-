@@ -48,6 +48,7 @@
         <button class="dashboard-tile" type="button" data-open-showrooms><span class="tile-icon">🚘</span><b>Showrooms</b><small>Explore vehicle listings</small></button>
         <button class="dashboard-tile" type="button" data-open-market-category="food"><span class="tile-icon">🍽️</span><b>Restaurants</b><small>Discover food and restaurants</small></button>
         <button class="dashboard-tile" type="button" data-open-vacancies><span class="tile-icon">💼</span><b>Vacancies</b><small>Jobs at schools, colleges, universities and hospitals</small></button>
+        <button class="dashboard-tile" type="button" data-open-machinery><span class="tile-icon">🚜</span><b>Machinery & Equipment</b><small>Tractors, bore machines, excavators and more</small></button>
         <button class="dashboard-tile" type="button" data-open-service="seller"><span class="tile-icon">🏪</span><b>Local Shops</b><small>Shop local and manage your shop</small></button>
         <button class="dashboard-tile" type="button" data-open-help="electrician"><span class="tile-icon">💡</span><b>Electrician</b><small>Electrical help</small></button>
         <button class="dashboard-tile" type="button" data-open-help="plumber"><span class="tile-icon">🚰</span><b>Plumber</b><small>Water and pipe help</small></button>
@@ -115,10 +116,11 @@
         <p class="muted">Discover products, businesses and services.</p>
         <label><span>Search listings</span><input id="marketplaceSearch" type="search" placeholder="Search products, shops or services"></label>
         <label><span>Category</span><select id="marketplaceCategory">
-          <option value="">All categories</option><option value="general-retail">General retail</option><option value="food">Food & restaurants</option><option value="groceries">Groceries</option><option value="spare-parts">Spare parts</option><option value="vehicles">Vehicles</option><option value="property">Property</option><option value="professional-services">Professional services</option>
+          <option value="">All categories</option><option value="general-retail">General retail</option><option value="food">Food & restaurants</option><option value="groceries">Groceries</option><option value="spare-parts">Spare parts</option><option value="vehicles">Vehicles</option><option value="property">Property</option><option value="professional-services">Professional services</option><option value="machinery">Machinery & equipment</option>
         </select></label>
         <div id="marketplaceListings" class="listing-grid"><p class="empty">Marketplace listings will appear here.</p></div>
         <h3>My marketplace orders</h3><div id="customerOrders" class="empty">Log in to view your orders.</div>
+        <h3>My machinery rental requests</h3><div id="myMachineryRequests" class="empty">Log in to view your equipment requests.</div>
       </section>
 
       <section class="card" id="vacanciesSection">
@@ -174,6 +176,7 @@
       <div class="card"><h3>Create a listing</h3><div id="sellerListingForm"></div></div>
       <div class="card"><h3>My listings</h3><div id="sellerListings" class="empty">Your listings will appear here.</div></div>
       <div class="card"><h3>Customer orders</h3><div id="sellerOrders" class="empty">Your orders will appear here.</div></div>
+      <div class="card"><h3>Machinery rental requests for my businesses</h3><div id="sellerMachineryRequests" class="empty">Rental requests for your equipment will appear here.</div></div>
     </section>
 
     <section id="admin" class="panel" hidden>
@@ -245,7 +248,7 @@
   </script>
   <script src="./translations.js?v=4"></script>
   <script src="./app.js?v=17"></script>
-  <script src="./marketplace.js?v=4"></script>
+  <script src="./marketplace.js?v=5"></script>
   <script src="./mobility.js?v=2"></script>
   <script src="./vacancies.js?v=1"></script>
   <script>
