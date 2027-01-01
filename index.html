@@ -42,16 +42,17 @@
       <div class="dashboard-heading"><div><p class="eyebrow">WELCOME TO TAG TAKAL</p><h2>What would you like to do?</h2></div><span class="pilot-chip">Wari pilot</span></div>
       <div class="dashboard-grid">
         <button class="dashboard-tile tile-main" type="button" data-open-service="customer"><span class="tile-icon">👤</span><b>Customer</b><small>Find rides, shops and all local services</small></button>
-        <button class="dashboard-tile" type="button" data-open-service="rider"><span class="tile-icon">🛵</span><b>Rider</b><small>Join as a driver</small></button>
-        <button class="dashboard-tile" type="button" data-open-service="seller"><span class="tile-icon">🏪</span><b>Local Shop</b><small>Manage your shop</small></button>
+        <button class="dashboard-tile" type="button" data-open-service="rider"><span class="tile-icon">🛵</span><b>Join as Rider</b><small>Register as a motorcycle or taxi rider</small></button>
+        <button class="dashboard-tile" type="button" data-open-professional><span class="tile-icon">🧑‍🔧</span><b>Join as a Professional</b><small>Electrician, plumber, mechanic and more</small></button>
+        <button class="dashboard-tile" type="button" data-open-market-category="property"><span class="tile-icon">🏠</span><b>Real Estate</b><small>Explore property listings</small></button>
+        <button class="dashboard-tile" type="button" data-open-showrooms><span class="tile-icon">🚘</span><b>Showrooms</b><small>Explore vehicle listings</small></button>
+        <button class="dashboard-tile" type="button" data-open-market-category="food"><span class="tile-icon">🍽️</span><b>Restaurants</b><small>Discover food and restaurants</small></button>
+        <button class="dashboard-tile" type="button" data-open-vacancies><span class="tile-icon">💼</span><b>Vacancies</b><small>Jobs at schools, colleges, universities and hospitals</small></button>
+        <button class="dashboard-tile" type="button" data-open-service="seller"><span class="tile-icon">🏪</span><b>Local Shops</b><small>Shop local and manage your shop</small></button>
         <button class="dashboard-tile" type="button" data-open-help="electrician"><span class="tile-icon">💡</span><b>Electrician</b><small>Electrical help</small></button>
         <button class="dashboard-tile" type="button" data-open-help="plumber"><span class="tile-icon">🚰</span><b>Plumber</b><small>Water and pipe help</small></button>
         <button class="dashboard-tile" type="button" data-open-help="mechanic"><span class="tile-icon">🔧</span><b>Mechanic</b><small>Vehicle repair and service</small></button>
         <button class="dashboard-tile" type="button" data-open-help="other"><span class="tile-icon">🧰</span><b>Other Local Help</b><small>Find other local services</small></button>
-        <button class="dashboard-tile" type="button" data-open-showrooms><span class="tile-icon">🚘</span><b>Showrooms</b><small>Explore vehicle listings</small></button>
-        <button class="dashboard-tile" type="button" data-open-market-category="food"><span class="tile-icon">🍽️</span><b>Restaurants</b><small>Discover food and restaurants</small></button>
-        <button class="dashboard-tile" type="button" data-open-market-category="property"><span class="tile-icon">🏠</span><b>Real Estate</b><small>Explore property listings</small></button>
-        <button class="dashboard-tile" type="button" data-open-professional><span class="tile-icon">🧑‍🔧</span><b>Join as a Professional</b><small>Electrician, plumber, mechanic and more</small></button>
       </div>
       <div class="dashboard-shortcuts">
         <button type="button" data-dashboard-action="activity">▤ &nbsp; My requests and activity</button>
@@ -118,6 +119,32 @@
         </select></label>
         <div id="marketplaceListings" class="listing-grid"><p class="empty">Marketplace listings will appear here.</p></div>
         <h3>My marketplace orders</h3><div id="customerOrders" class="empty">Log in to view your orders.</div>
+      </section>
+
+      <section class="card" id="vacanciesSection">
+        <h2>Jobs & Vacancies</h2>
+        <p class="muted">Find opportunities published by schools, colleges, universities and hospitals. Institutions can publish vacancies after signing in.</p>
+        <div id="vacancyListings" class="listing-grid"><p class="empty">Loading published vacancies…</p></div>
+        <div class="card" id="vacancyPublisher">
+          <h3>Publish an institution vacancy</h3>
+          <p class="muted">Sign in, enter the job details and select Publish Vacancy. Your vacancy will appear publicly after successful submission.</p>
+          <form id="vacancyForm">
+            <label><span>Institution name</span><input name="institution_name" maxlength="160" required placeholder="School, college, university or hospital name"></label>
+            <label><span>Institution type</span><select name="institution_type" required><option value="school">School</option><option value="college">College</option><option value="university">University</option><option value="hospital">Hospital</option></select></label>
+            <label><span>Job title</span><input name="job_title" maxlength="160" required placeholder="e.g. English Teacher, Lecturer, Nurse"></label>
+            <label><span>Department (optional)</span><input name="department" maxlength="120" placeholder="e.g. Administration, IT, Medical"></label>
+            <label><span>Employment type</span><select name="employment_type"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Temporary</option><option>Internship</option></select></label>
+            <label><span>Job description and requirements</span><textarea name="description" rows="4" maxlength="5000" required placeholder="Responsibilities, qualifications and experience required"></textarea></label>
+            <label><span>Job location</span><input name="location" maxlength="180" required placeholder="Town, district and province"></label>
+            <label><span>Contact phone</span><input name="contact_phone" type="tel" maxlength="30" required placeholder="Institution contact number"></label>
+            <label><span>Contact email (optional)</span><input name="contact_email" type="email" maxlength="160" placeholder="careers@example.com"></label>
+            <label><span>Application link (optional)</span><input name="application_url" type="url" maxlength="500" placeholder="https://..."></label>
+            <label><span>Application deadline (optional)</span><input name="application_deadline" type="date"></label>
+            <button class="primary" type="submit">Publish Vacancy</button>
+            <p id="vacancyMessage" class="form-message" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <div class="card"><h3>My published vacancies</h3><div id="myVacancies" class="empty">Sign in to view your published vacancies.</div></div>
       </section>
     </section>
 
@@ -220,6 +247,7 @@
   <script src="./app.js?v=16"></script>
   <script src="./marketplace.js?v=4"></script>
   <script src="./mobility.js?v=2"></script>
+  <script src="./vacancies.js?v=1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
