@@ -208,6 +208,16 @@
       $("seller").scrollIntoView({behavior:"smooth",block:"start"});
     });
   });
+  document.querySelectorAll("[data-open-machinery]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+      openPanel("customer");
+      $("bookingForm").hidden = true;
+      $("marketplaceCategory").value = "machinery";
+      $("marketplaceCategory").dispatchEvent(new Event("change"));
+      $("marketplace").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
   document.querySelectorAll("[data-open-vacancies]").forEach(button => {
     button.addEventListener("click", () => {
       openPanel("customer");
