@@ -273,7 +273,7 @@
       makeField(
         "Category",
         "category_slug",
-        "select:general-retail~General retail|food~Food|groceries~Groceries|spare-parts~Spare parts|vehicles~Vehicles|property~Property|professional-services~Professional services"
+        "select:general-retail~General retail|food~Food|groceries~Groceries|spare-parts~Spare parts|vehicles~Vehicles|property~Property|professional-services~Professional services|machinery~Machinery & equipment"
       ),
       makeField("Listing title", "title"),
       makeField("Description", "description", "textarea", false),
@@ -306,6 +306,7 @@
       }
 
       const values = formData(form);
+      if (values.category_slug === "machinery") values.listing_type = "service";
       const selectedBusiness = businesses.find(
         item => item.id === values.business_id
       );
