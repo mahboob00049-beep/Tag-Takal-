@@ -164,10 +164,49 @@
 
   document.querySelectorAll("[data-service]").forEach(button => {
     button.addEventListener("click", () => {
+      if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
       selectedService = button.dataset.service;
-      document.querySelectorAll("[data-service]").forEach(item => {
-        item.classList.toggle("selected", item === button);
-      });
+      document.querySelectorAll("[data-service]").forEach(item => item.classList.toggle("selected", item === button));
+      form.booking.hidden = false;
+      $("bookingForm").querySelector("h3").textContent = selectedService === "ride" ? "Book a ride" : selectedService === "delivery" ? "Send a delivery" : "Request from a local shop";
+      form.booking.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+
+  document.querySelectorAll("[data-open-service]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+      const target = button.dataset.openService;
+      openPanel(target);
+      if (target === "customer") {
+        $("bookingForm").hidden = true;
+        document.querySelectorAll("[data-service]").forEach(item => item.classList.remove("selected"));
+      }
+      if (target === "rider") form.rider.hidden = false;
+      const panel = $(target);
+      if (panel) panel.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+  document.querySelectorAll("[data-open-help]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+      openPanel("customer");
+      selectedHelpCategory = button.dataset.openHelp;
+      $("serviceRequestHeading").textContent = "Request: " + (selectedHelpCategory === "electrician" ? "Electrician" : "Plumber");
+      $("serviceRequestForm").hidden = false;
+      $("serviceRequestForm").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  });
+  document.querySelectorAll("[data-dashboard-action]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (button.dataset.dashboardAction === "activity") {
+        $("customerActivity").hidden = false;
+        $("serviceActivity").hidden = false;
+        $("customerActivity").scrollIntoView({behavior:"smooth",block:"start"});
+      } else {
+        $("authPanel").hidden = false;
+        $("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
+      }
     });
   });
 
@@ -184,14 +223,19 @@
     auth.forgot.hidden = false;
     auth.reset.hidden = true;
     auth.logout.hidden = true;
-    form.booking.hidden = false;
-    form.rider.hidden = false;
+    form.booking.hidden = true;
+    form.rider.hidden = true;
+    $("serviceDashboard").hidden = true;
+    $("mainBottomNav").hidden = true;
+    $("customerActivity").hidden = true;
+    $("serviceActivity").hidden = true;
     form.customerRequests.textContent = "Log in to view your requests.";
     form.riderRequests.textContent = "Log in to view your rider application.";
     $("adminAccessMessage").hidden = true;
     $("adminContent").hidden = true;
     syncAdminVisibility();
-    status("You can explore the portals without logging in. Log in only when you send a request.");
+    $("authPanel").hidden = false;
+    status("Log in or create an account to access TAG TAKAL services.");
   }
 
   function setLoggedInUI() {
@@ -208,8 +252,13 @@
     auth.forgot.hidden = true;
     auth.reset.hidden = true;
     auth.logout.hidden = false;
-    form.booking.hidden = false;
-    form.rider.hidden = false;
+    form.booking.hidden = true;
+    form.rider.hidden = true;
+    $("serviceDashboard").hidden = false;
+    $("mainBottomNav").hidden = false;
+    $("authPanel").hidden = true;
+    $("customerActivity").hidden = true;
+    $("serviceActivity").hidden = true;
     syncAdminVisibility();
     status("Your TAG TAKAL account is active.");
     loadMyBookings();
@@ -217,9 +266,8 @@
     loadMyServiceRequests();
     if (window.TAG_TAKAL.refreshMarketplace) window.TAG_TAKAL.refreshMarketplace();
     openPanel("customer");
-    if (form.booking.elements.pickup.value.trim()) {
-      form.booking.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    document.querySelectorAll("[data-service]").forEach(item => item.classList.remove("selected"));
+    $("bookingForm").hidden = true;
   }
 
   function setRecoveryUI() {
@@ -445,6 +493,7 @@
   };
   document.querySelectorAll("[data-help-category]").forEach(button => {
     button.addEventListener("click", () => {
+      if (!currentUser) { $("authPanel").hidden = false; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
       selectedHelpCategory = button.dataset.helpCategory;
       document.querySelectorAll("[data-help-category]").forEach(item => {
         item.classList.toggle("selected", item === button);
