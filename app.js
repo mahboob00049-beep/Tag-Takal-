@@ -150,7 +150,11 @@
     if (!button) return;
     const target = document.getElementById(button.dataset.navTarget);
     if (!target) return;
-    if (button.dataset.navTarget === "customer") openPanel("customer");
+    if (button.dataset.navTarget === "customer" ||
+        button.dataset.navTarget === "localHelp" ||
+        button.dataset.navTarget === "customerRequests") {
+      openPanel("customer");
+    }
     target.scrollIntoView({behavior:"smooth",block:"start"});
     bottomNav.querySelectorAll(".bottom-nav-item").forEach(item =>
       item.classList.toggle("active", item === button)
