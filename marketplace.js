@@ -132,7 +132,7 @@
       makeField(
         "Business category",
         "business_type",
-        "select:general-retail~General retail|food~Food and restaurant|groceries~Groceries|spare-parts~Spare parts|vehicles~Vehicle showroom|property~Real estate and property|professional-services~Professional services|other~Other"
+        "select:general-retail~General retail|food~Food and restaurant|groceries~Groceries|spare-parts~Spare parts|vehicles~Vehicle showroom|property~Real estate and property|professional-services~Professional services (electrician, plumber, mechanic and more)|electrician~Electrician|plumber~Plumber|mechanic~Mechanic|carpenter~Carpenter|painter~Painter|welder~Welder|appliance-repair~Appliance repair|other~Other"
       ),
       makeField("Business description", "description", "textarea", false),
       makeField("Business phone", "phone", "tel"),
