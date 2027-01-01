@@ -62,7 +62,7 @@
       <button class="tab active" type="button" data-tab="customer">Customer</button>
       <button class="tab" type="button" data-tab="rider">Rider</button>
       <button class="tab" type="button" data-tab="seller">Seller / Business</button>
-      <button class="tab" type="button" data-tab="admin">Admin</button>
+      <button class="tab" type="button" data-tab="admin" hidden>Admin</button>
     </nav>
 
     <section id="customer" class="panel active">
@@ -126,7 +126,7 @@
       <div class="card"><h3>Customer orders</h3><div id="sellerOrders" class="empty">Your orders will appear here.</div></div>
     </section>
 
-    <section id="admin" class="panel">
+    <section id="admin" class="panel" hidden>
       <h2>Admin desk</h2>
       <p id="adminAccessMessage" class="notice warning">Administrator access is restricted. Log in with an authorized administrator account to manage requests and approvals. Other portals remain available.</p>
       <div id="adminContent" hidden>
