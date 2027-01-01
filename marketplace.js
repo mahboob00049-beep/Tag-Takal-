@@ -132,8 +132,9 @@
       makeField(
         "Business category",
         "business_type",
-        "select:general-retail~General retail|food~Food and restaurant|groceries~Groceries|spare-parts~Spare parts|vehicles~Vehicle showroom|property~Real estate and property|professional-services~Professional services (electrician, plumber, mechanic and more)|electrician~Electrician|plumber~Plumber|mechanic~Mechanic|carpenter~Carpenter|painter~Painter|welder~Welder|appliance-repair~Appliance repair|other~Other"
+        "select:general-retail~General retail|food~Food and restaurant|groceries~Groceries|spare-parts~Spare parts|vehicles~Vehicle showroom|property~Real estate and property|professional-services~Professional services"
       ),
+      makeField("Professional speciality (if applicable)", "professional_specialty", "select:na~Not applicable|electrician~Electrician|plumber~Plumber|mechanic~Mechanic|carpenter~Carpenter|painter~Painter|welder~Welder|appliance-repair~Appliance repair|other~Other local professional", false),
       makeField("Business description", "description", "textarea", false),
       makeField("Business phone", "phone", "tel"),
       makeField("Business email", "email", "email", false),
@@ -180,7 +181,7 @@
             user_id: app.currentUser.id,
             business_name: values.business_name.trim(),
             business_type: values.business_type,
-            description: values.description.trim(),
+            description: [values.professional_specialty && values.professional_specialty !== "na" ? "Professional speciality: " + values.professional_specialty.replace(/-/g, " ") : "", values.description.trim()].filter(Boolean).join("\n\n"),
             phone: values.phone.trim(),
             email: values.email.trim() || null,
             address: values.address.trim(),
