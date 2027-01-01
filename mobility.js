@@ -43,7 +43,7 @@
       jobsBox.replaceChildren();
       activeBox.replaceChildren();
       if (!rider) {
-        note(jobsBox, "Rider approval is required before requests become available.");
+        note(jobsBox, app.isAdmin() ? "This administrator account is separate from your approved rider account. Use the mobile number or email registered with the rider application to sign in as a rider on another browser or device. Keep this admin session open." : "No approved rider profile is linked to this account. Sign in using the account used for your rider registration.");
         note(activeBox, "No active journey.");
       } else {
         const { data: pending, error } = await db.from("bookings")
