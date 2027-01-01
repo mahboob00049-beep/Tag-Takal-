@@ -554,7 +554,7 @@
     const workDescription = window.prompt("Describe the work (e.g. ploughing, tubewell bore, excavation):");
     if (!workDescription || !workDescription.trim()) return;
     const rentalDate = window.prompt("Required date (YYYY-MM-DD):");
-    if (!rentalDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(rentalDate)) { alert("Enter the date as YYYY-MM-DD."); return; }
+    if (!rentalDate || !/^\d{4}-\d{2}-\d{2}$/.test(rentalDate)) { alert("Enter the date as YYYY-MM-DD."); return; }
     const duration = window.prompt("Required duration (hours / days):");
     if (!duration || !duration.trim()) return;
     try {
