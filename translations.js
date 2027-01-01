@@ -100,8 +100,11 @@
     if (!original.has(node)) original.set(node, trimmed);
     const source = original.get(node);
     const translated = dictionaries[language]?.[source];
-    if (translated) node.nodeValue = raw.replace(trimmed, translated);
-    else if (language === "en") node.nodeValue = raw.replace(trimmed, source);
+    const next = translated
+      ? raw.replace(trimmed, translated)
+      : language === "en" ? raw.replace(trimmed, source) : raw;
+    // Avoid writing identical text: the MutationObserver watches characterData.
+    if (node.nodeValue !== next) node.nodeValue = next;
   }
   function applyLanguage(next) {
     language = dictionaries[next] ? next : "en";
