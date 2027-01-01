@@ -189,3 +189,17 @@ body { padding-bottom: 92px; }
 }
 #forgotPasswordButton:hover { background:#e7f7ed; }
 #logoutButton { background:#fff; color:#006b3f; border:1px solid #00a651; box-shadow:none; }
+
+/* Easypaisa-green action buttons for all form submissions */
+button[type="submit"],
+#serviceRequestForm button.primary {
+  background: #00a651;
+  color: #ffffff;
+  border: 1px solid #008c45;
+  box-shadow: 0 2px 0 #00783b;
+  font-weight: 800;
+}
+button[type="submit"]:hover,
+#serviceRequestForm button.primary:hover {
+  background: #008f46;
+}
