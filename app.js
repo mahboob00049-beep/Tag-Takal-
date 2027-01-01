@@ -108,12 +108,21 @@
     return Boolean(currentUser && currentProfile && currentProfile.role === "admin");
   }
 
+  function syncAdminVisibility() {
+    const allowed = isAdmin();
+    const adminTab = document.querySelector('.tab[data-tab="admin"]');
+    const adminPanel = $("admin");
+    if (adminTab) adminTab.hidden = !allowed;
+    if (adminPanel) adminPanel.hidden = !allowed;
+    if (!allowed && adminPanel?.classList.contains("active")) openPanel("customer");
+  }
+
   function formatDate(value) {
     return value ? new Date(value).toLocaleString() : "—";
   }
 
   function openPanel(target) {
-    if (!panels.some(panel => panel.id === target)) return;
+    if (!panels.some(panel => panel.id === target) || (target === "admin" && !isAdmin())) return;
     tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.tab === target));
     panels.forEach(panel => panel.classList.toggle("active", panel.id === target));
 
@@ -161,9 +170,10 @@
     form.rider.hidden = false;
     form.customerRequests.textContent = "Log in to view your requests.";
     form.riderRequests.textContent = "Log in to view your rider application.";
-    $("adminAccessMessage").hidden = false;
+    $("adminAccessMessage").hidden = true;
     $("adminContent").hidden = true;
-    status("You can explore the portals without logging in. Log in to submit requests.");
+    syncAdminVisibility();
+    status("You can explore the portals without logging in. Log in only when you send a request.");
   }
 
   function setLoggedInUI() {
@@ -182,11 +192,15 @@
     auth.logout.hidden = false;
     form.booking.hidden = false;
     form.rider.hidden = false;
+    syncAdminVisibility();
     status("Your TAG TAKAL account is active.");
     loadMyBookings();
     loadMyRider();
     if (window.TAG_TAKAL.refreshMarketplace) window.TAG_TAKAL.refreshMarketplace();
     openPanel("customer");
+    if (form.booking.elements.pickup.value.trim()) {
+      form.booking.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   }
 
   function setRecoveryUI() {
@@ -401,16 +415,26 @@
 
   form.booking.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!currentUser) {
-      showMessage(form.booking, "Please log in before submitting a request.");
-      return;
-    }
     const values = Object.fromEntries(new FormData(form.booking).entries());
     const customerName = String(values.name || currentProfile?.full_name || "").trim();
     const customerPhone = String(values.phone || currentProfile?.phone || currentUser.phone || "").trim();
     const pickup = String(values.pickup || "").trim();
     if (!customerName || !customerPhone || !pickup) {
-      showMessage(form.booking, "Enter your name, phone number and pickup location.");
+      showMessage(form.booking, "Please enter your name, phone number and pickup location.");
+      return;
+    }
+    const destination = String(values.destination || "").trim();
+    if (selectedService !== "shops" && !destination) {
+      showMessage(form.booking, "Please enter your destination.");
+      form.booking.elements.destination.focus();
+      return;
+    }
+    if (!currentUser) {
+      auth.name.value = customerName;
+      auth.identifier.value = customerPhone;
+      showMessage(form.booking, "Your details are saved here. Log in or create an account below to send this request.");
+      $("authPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+      auth.identifier.focus({ preventScroll: true });
       return;
     }
     const submit = form.booking.querySelector('[type="submit"]');
@@ -422,7 +446,7 @@
         customer_name: customerName,
         customer_phone: customerPhone,
         pickup_location: pickup,
-        destination: String(values.destination || "").trim() || null,
+        destination: destination || null,
         details: String(values.details || "").trim(),
         status: "pending"
       });
@@ -648,7 +672,7 @@
   };
 
   // Admin access is checked against the database profile role only.
-  $("adminAccessMessage").hidden = false;
+  $("adminAccessMessage").hidden = true;
   $("adminContent").hidden = true;
   setLoggedOutUI();
   syncSession().catch(error => {
