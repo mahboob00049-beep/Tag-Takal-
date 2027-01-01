@@ -86,6 +86,29 @@
 
       <div class="card"><h3>My requests</h3><div id="customerRequests" class="empty">Log in to view your requests.</div></div>
 
+      <section class="card" id="localHelp">
+        <h2>Home & Vehicle Services</h2>
+        <p class="muted">Need a repair? Tell us what happened and request a local professional.</p>
+        <div class="service-grid help-grid">
+          <button class="service" type="button" data-help-category="electrician"><span>💡</span><b>Electrician</b><small>Electric fault</small></button>
+          <button class="service" type="button" data-help-category="plumber"><span>🚰</span><b>Plumber</b><small>Water / pipe fault</small></button>
+          <button class="service" type="button" data-help-category="mechanic"><span>🔧</span><b>Mechanic</b><small>Vehicle problem</small></button>
+          <button class="service" type="button" data-help-category="other"><span>🧰</span><b>Other help</b><small>Any local service</small></button>
+        </div>
+        <form id="serviceRequestForm" class="card">
+          <h3 id="serviceRequestHeading">Request a professional</h3>
+          <label><span>What is the problem?</span><textarea name="issue" rows="3" maxlength="500" required placeholder="Describe the fault in simple words"></textarea></label>
+          <label><span>Your location</span><input name="location" maxlength="180" required placeholder="Village, street or nearby landmark"></label>
+          <label><span>Your name</span><input name="name" maxlength="80" required placeholder="Your name"></label>
+          <label><span>Mobile number</span><input name="phone" type="tel" maxlength="24" required placeholder="03xx xxxxxxx"></label>
+          <button class="primary" type="submit">Send service request</button>
+          <p class="notice">Your request goes to TAG TAKAL for coordination. A professional is not confirmed until availability is checked.</p>
+          <p id="serviceRequestMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+        <div class="card"><h3>My service requests</h3><div id="myServiceRequests" class="empty">Log in to view your requests.</div></div>
+      </section>
+
+
       <section class="card" id="marketplace">
         <h2>Explore the marketplace</h2>
         <p class="muted">Discover products, businesses and services.</p>
@@ -136,6 +159,7 @@
         </div>
         <div class="card"><h3>Booking requests</h3><div id="adminBookings" class="empty">No requests yet.</div></div>
         <div class="card"><h3>Rider registrations</h3><div id="adminRiders" class="empty">No rider registrations yet.</div></div>
+        <div class="card"><h3>Local service requests</h3><div id="adminServiceRequests" class="empty">No service requests yet.</div></div>
         <div class="card"><h3>Business approval requests</h3><div id="adminBusinesses" class="empty">No business requests loaded.</div></div>
         <div class="card"><h3>Marketplace listing approvals</h3><div id="adminListings" class="empty">No listings loaded.</div></div>
         <div class="card"><h3>Marketplace orders</h3><div id="adminOrders" class="empty">No orders loaded.</div></div>
