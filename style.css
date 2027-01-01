@@ -203,3 +203,36 @@ button[type="submit"]:hover,
 #serviceRequestForm button.primary:hover {
   background: #008f46;
 }
+
+
+/* Consistent EasyPaisa-green action styling across static and dynamically built forms */
+button.primary,
+.primary,
+button[type="submit"] {
+  background: #00a651 !important;
+  color: #ffffff !important;
+  border: 1px solid #008c45;
+  box-shadow: 0 2px 0 #00783b;
+  font-weight: 800;
+}
+button.primary:hover,
+.primary:hover,
+button[type="submit"]:hover { background: #008f46 !important; }
+button.primary:disabled,
+button[type="submit"]:disabled { opacity: .65; cursor: wait; }
+#vacancyForm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 14px; }
+#vacancyForm label { margin:8px 0; }
+#vacancyForm label:nth-of-type(6),
+#vacancyForm label:nth-of-type(7),
+#vacancyForm label:nth-of-type(10),
+#vacancyForm button,
+#vacancyForm .form-message { grid-column:1 / -1; }
+#vacancyForm button { width:100%; }
+.vacancy-card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; }
+.vacancy-card h3 { margin:0 0 6px; color:var(--green); }
+.vacancy-meta { color:var(--muted); font-size:.9rem; margin:4px 0; }
+.vacancy-description { white-space:pre-wrap; }
+@media(max-width:650px) {
+  #vacancyForm { grid-template-columns:1fr; }
+  #vacancyForm label, #vacancyForm button, #vacancyForm .form-message { grid-column:1; }
+}
