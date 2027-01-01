@@ -101,3 +101,13 @@ footer span { display: block; }
   .service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }\n  .service { padding: 12px 5px; min-height: 112px; }\n  .service small { font-size: .72rem; line-height: 1.25; }\n  .service b { font-size: .95rem; }
   .card { padding: 16px; }
 }
+
+
+/* Simple service-request and app navigation */
+.help-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#serviceRequestForm { box-shadow: none; border: 1px solid var(--line); }
+#serviceRequestForm .primary { width: 100%; }
+@media (max-width: 650px) {
+  .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .help-grid .service { min-height: 100px; }
+}
