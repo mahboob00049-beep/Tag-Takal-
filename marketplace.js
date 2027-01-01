@@ -26,7 +26,9 @@
     ["spare-parts", "Spare parts"],
     ["vehicles", "Vehicles"],
     ["property", "Property"],
-    ["professional-services", "Professional services"]
+    ["professional-services", "Professional services"],
+    ["machinery", "Machinery & equipment"],
+    ["machinery", "Machinery & equipment"]
   ];
 
   const listingTypes = [
@@ -132,7 +134,7 @@
       makeField(
         "Business category",
         "business_type",
-        "select:general-retail~General retail|food~Food and restaurant|groceries~Groceries|spare-parts~Spare parts|vehicles~Vehicle showroom|property~Real estate and property|professional-services~Professional services"
+        "select:general-retail~General retail|food~Food and restaurant|groceries~Groceries|spare-parts~Spare parts|vehicles~Vehicle showroom|property~Real estate and property|professional-services~Professional services|machinery~Machinery & equipment"
       ),
       makeField("Professional speciality (if applicable)", "professional_specialty", "select:na~Not applicable|electrician~Electrician|plumber~Plumber|mechanic~Mechanic|carpenter~Carpenter|painter~Painter|welder~Welder|appliance-repair~Appliance repair|other~Other local professional", false),
       makeField("Business description", "description", "textarea", false),
@@ -279,7 +281,8 @@
       makeField("Currency code", "currency_code"),
       makeField("Location", "location"),
       makeField("Country code", "country_code"),
-      makeField("Quantity (optional)", "quantity", "number", false)
+      makeField("Quantity (optional)", "quantity", "number", false),
+      makeField("Equipment type / rental basis", "equipment_details", "textarea", false)
     );
 
     const price = form.elements.price;
@@ -335,7 +338,8 @@
             currency_code: values.currency_code.trim().toUpperCase(),
             location: values.location.trim(),
             country_code: values.country_code.trim().toUpperCase(),
-            quantity: values.quantity === "" ? null : Number(values.quantity)
+            quantity: values.quantity === "" ? null : Number(values.quantity),
+            attributes: { equipment_details: values.equipment_details || "" }
           });
 
         if (error) throw error;
@@ -463,13 +467,14 @@
     listings.forEach(item => {
       const listingCard = card(item.title, [
         item.description || "No description provided.",
-        "Price: " + money(item.price, item.currency_code),
+        "Price / rental rate: " + (item.price == null ? "Contact owner" : money(item.price, item.currency_code)),
         "Category: " + item.category_slug,
-        "Location: " + (item.location || "Not specified")
-      ]);
+        "Location: " + (item.location || "Not specified"),
+        item.category_slug === "machinery" ? "Equipment: " + (item.attributes?.equipment_details || "Contact owner for details") : ""
+      ].filter(Boolean));
 
       listingCard.appendChild(
-        button("Place order", "primary", () => placeOrder(item))
+        button(item.category_slug === "machinery" ? "Request machinery" : "Place order", "primary", () => item.category_slug === "machinery" ? requestMachinery(item) : placeOrder(item))
       );
 
       container.appendChild(listingCard);
@@ -534,6 +539,76 @@
       console.error("Order submission:", error);
       alert("Order error: " + error.message);
     }
+  }
+
+
+  async function requestMachinery(listing) {
+    if (!loggedIn()) { alert("Please log in before requesting equipment."); return; }
+    const customerName = window.prompt("Your full name:");
+    if (!customerName || !customerName.trim()) return;
+    const phone = window.prompt("Your mobile number:");
+    if (!phone || !phone.trim()) return;
+    const workLocation = window.prompt("Where is the machinery required? (village / site)");
+    if (!workLocation || !workLocation.trim()) return;
+    const workDescription = window.prompt("Describe the work (e.g. ploughing, tubewell bore, excavation):");
+    if (!workDescription || !workDescription.trim()) return;
+    const rentalDate = window.prompt("Required date (YYYY-MM-DD):");
+    if (!rentalDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(rentalDate)) { alert("Enter the date as YYYY-MM-DD."); return; }
+    const duration = window.prompt("Required duration (hours / days):");
+    if (!duration || !duration.trim()) return;
+    try {
+      const { error } = await db.from("machinery_rental_requests").insert({
+        listing_id: listing.id, customer_id: app.currentUser.id,
+        customer_name: customerName.trim(), customer_phone: phone.trim(),
+        work_location: workLocation.trim(), work_description: workDescription.trim(),
+        rental_date: rentalDate, rental_duration: duration.trim()
+      });
+      if (error) throw error;
+      alert("Your machinery request has been sent to the equipment provider.");
+      await loadMyMachineryRequests();
+    } catch (error) {
+      alert("Could not send machinery request: " + error.message);
+    }
+  }
+
+  async function loadMyMachineryRequests() {
+    const container = $("myMachineryRequests");
+    if (!container || !loggedIn()) return;
+    const { data, error } = await db.from("machinery_rental_requests").select("*, marketplace_listings(title)")
+      .eq("customer_id", app.currentUser.id).order("created_at", {ascending:false});
+    if (error) { message(container, "Could not load machinery requests: " + error.message); return; }
+    container.replaceChildren();
+    if (!data?.length) { message(container, "No machinery requests yet."); return; }
+    data.forEach(item => container.appendChild(card(item.marketplace_listings?.title || "Machinery request", [
+      "Work: " + item.work_description, "Location: " + item.work_location,
+      "Date: " + item.rental_date, "Duration: " + item.rental_duration, "Status: " + item.status
+    ])));
+  }
+
+  async function loadSellerMachineryRequests() {
+    const container = $("sellerMachineryRequests");
+    if (!container || !loggedIn() || !businesses.length) return;
+    const ids = businesses.map(b => b.id);
+    const { data, error } = await db.from("machinery_rental_requests")
+      .select("*, marketplace_listings!inner(title,business_id)")
+      .in("marketplace_listings.business_id", ids).order("created_at", {ascending:false});
+    if (error) { message(container, "Could not load provider requests: " + error.message); return; }
+    container.replaceChildren();
+    if (!data?.length) { message(container, "No rental requests for your equipment yet."); return; }
+    data.forEach(item => {
+      const itemCard = card(item.marketplace_listings?.title || "Equipment request", [
+        "Customer: " + item.customer_name, "Phone: " + item.customer_phone,
+        "Work: " + item.work_description, "Location: " + item.work_location,
+        "Date: " + item.rental_date, "Duration: " + item.rental_duration,
+        "Status: " + item.status
+      ]);
+      if (item.status === "pending") itemCard.appendChild(button("Accept request", "primary", async () => {
+        const {error:updateError}=await db.from("machinery_rental_requests").update({status:"accepted"}).eq("id",item.id);
+        if(updateError){alert("Could not accept: "+updateError.message);return;}
+        await loadSellerMachineryRequests();
+      }));
+      container.appendChild(itemCard);
+    });
   }
 
   async function loadCustomerOrders() {
@@ -882,7 +957,9 @@
         loadSellerListings(),
         loadSellerOrders(),
         loadMarketplaceListings(),
-        loadCustomerOrders()
+        loadCustomerOrders(),
+        loadMyMachineryRequests(),
+        loadSellerMachineryRequests()
       ]);
 
       if (app.isAdmin()) {
