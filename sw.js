@@ -1,4 +1,4 @@
-const CACHE_NAME = "tag-takal-v7";
+const CACHE_NAME = "tag-takal-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
