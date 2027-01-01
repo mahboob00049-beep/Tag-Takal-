@@ -287,7 +287,10 @@
         result = await db.auth.signUp({
           email: identifier.toLowerCase(),
           password,
-          options: { data: { full_name: name } }
+          options: {
+            data: { full_name: name },
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
         });
         pendingOtpType = "email";
       } else {
