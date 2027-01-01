@@ -111,3 +111,19 @@ footer span { display: block; }
   .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .help-grid .service { min-height: 100px; }
 }
+
+.bottom-nav {
+  position: fixed; z-index: 1000; left: 50%; bottom: 12px; transform: translateX(-50%);
+  width: min(520px, calc(100% - 24px)); display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 4px; padding: 7px; background: #fff; border: 1px solid var(--line);
+  border-radius: 18px; box-shadow: 0 5px 24px #0002;
+}
+.bottom-nav-item {
+  min-height: 54px; padding: 5px 3px; background: transparent; color: var(--green);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; font-size: 1.2rem; font-weight: 800;
+}
+.bottom-nav-item span { font-size: .72rem; }
+.bottom-nav-item.active { background: #e5f1e9; }
+body { padding-bottom: 92px; }
+.portal-heading { margin: 20px 0 6px; color: var(--muted); font-size: .85rem; font-weight: 700; }
