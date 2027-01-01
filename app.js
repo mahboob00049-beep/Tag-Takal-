@@ -144,6 +144,20 @@
 
   tabs.forEach(tab => tab.addEventListener("click", () => openPanel(tab.dataset.tab)));
 
+  const bottomNav = $("mainBottomNav");
+  if (bottomNav) bottomNav.addEventListener("click", event => {
+    const button = event.target.closest("[data-nav-target]");
+    if (!button) return;
+    const target = document.getElementById(button.dataset.navTarget);
+    if (!target) return;
+    if (button.dataset.navTarget === "customer") openPanel("customer");
+    target.scrollIntoView({behavior:"smooth",block:"start"});
+    bottomNav.querySelectorAll(".bottom-nav-item").forEach(item =>
+      item.classList.toggle("active", item === button)
+    );
+  });
+
+
   document.querySelectorAll("[data-service]").forEach(button => {
     button.addEventListener("click", () => {
       selectedService = button.dataset.service;
