@@ -32,11 +32,11 @@
       el("p", "vacancy-meta", item.institution_name + " · " + (institutionLabels[item.institution_type] || item.institution_type)),
       el("p", "vacancy-meta", [item.location, item.department, item.employment_type, item.work_mode].filter(Boolean).join(" · ")),
       el("p", "vacancy-description", item.description),
-      item.salary_range ? el("p", "vacancy-meta", "Pay: " + item.salary_range) : null,
-      item.qualification ? el("p", "vacancy-meta", "Qualification: " + item.qualification) : null,
-      item.experience_required ? el("p", "vacancy-meta", "Experience: " + item.experience_required) : null,
       el("p", "vacancy-meta", "Contact: " + item.contact_phone)
     );
+    if (item.salary_range) card.append(el("p", "vacancy-meta", "Pay: " + item.salary_range));
+    if (item.qualification) card.append(el("p", "vacancy-meta", "Qualification: " + item.qualification));
+    if (item.experience_required) card.append(el("p", "vacancy-meta", "Experience: " + item.experience_required));
     if (item.contact_email) {
       const email = el("a", "", "Email institution");
       email.href = "mailto:" + item.contact_email;
