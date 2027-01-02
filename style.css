@@ -98,7 +98,10 @@ footer span { display: block; }
   .hero { padding: 24px 18px; }
   .tabs { gap: 5px; }
   .tab { padding: 10px 5px; font-size: .82rem; }
-  .service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }\n  .service { padding: 12px 5px; min-height: 112px; }\n  .service small { font-size: .72rem; line-height: 1.25; }\n  .service b { font-size: .95rem; }
+  .service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .service { padding: 12px 5px; min-height: 112px; }
+  .service small { font-size: .72rem; line-height: 1.25; }
+  .service b { font-size: .95rem; }
   .card { padding: 16px; }
 }
 
@@ -240,3 +243,15 @@ button[type="submit"]:disabled { opacity: .65; cursor: wait; }
 
 /* Machinery category cards */
 .machinery-note { color:var(--muted); font-size:.9rem; }
+
+
+/* TAG TAKAL opening experience: image can be added later without changing the layout. */
+.hero { min-height: 230px; display:flex; flex-direction:column; justify-content:center; }
+.auth-card { box-shadow: 0 8px 28px rgba(0,55,28,.07); }
+.auth-card input { min-height:50px; }
+.auth-actions button { flex:1 1 145px; }
+#authMessage { padding:10px 12px; background:#f1f8f4; border-radius:10px; }
+@media(max-width:650px) {
+  .hero { min-height:210px; }
+  .auth-card { margin:14px auto 24px; }
+}
