@@ -125,17 +125,21 @@
 
       <section class="card" id="vacanciesSection">
         <h2>Jobs & Vacancies</h2>
-        <p class="muted">Find opportunities published by schools, colleges, universities and hospitals. Institutions can publish vacancies after signing in.</p>
+        <p class="muted">Explore opportunities from businesses, shops, restaurants, hotels, schools, hospitals, NGOs, banks, factories, offices and other legitimate employers.</p>
         <div id="vacancyListings" class="listing-grid"><p class="empty">Loading published vacancies…</p></div>
         <div class="card" id="vacancyPublisher">
           <h3>Publish an institution vacancy</h3>
           <p class="muted">Sign in, enter the job details and select Publish Vacancy. Your vacancy will appear publicly after successful submission.</p>
           <form id="vacancyForm">
-            <label><span>Institution name</span><input name="institution_name" maxlength="160" required placeholder="School, college, university or hospital name"></label>
-            <label><span>Institution type</span><select name="institution_type" required><option value="school">School</option><option value="college">College</option><option value="university">University</option><option value="hospital">Hospital</option></select></label>
-            <label><span>Job title</span><input name="job_title" maxlength="160" required placeholder="e.g. English Teacher, Lecturer, Nurse"></label>
+            <label><span>Institution name</span><input name="institution_name" maxlength="160" required placeholder="Employer or organisation name"></label>
+            <label><span>Institution type</span><select name="institution_type" required><option value="school">School</option><option value="college">College</option><option value="university">University</option><option value="hospital">Hospital / Clinic</option><option value="retail">Shop / Mart / Supermarket</option><option value="restaurant">Restaurant / Hotel</option><option value="bank">Bank / Financial Institution</option><option value="ngo">NGO / Development Organisation</option><option value="factory">Factory / Manufacturing</option><option value="construction">Construction / Engineering</option><option value="transport">Transport / Logistics</option><option value="real-estate">Real Estate Agency</option><option value="it">IT / Technology Company</option><option value="office">Private / Government Office</option><option value="other">Other legitimate employer</option></select></label>
+            <label><span>Job title</span><input name="job_title" maxlength="160" required placeholder="e.g. Sales Assistant, Accountant, Teacher, Driver, Developer"></label>
             <label><span>Department (optional)</span><input name="department" maxlength="120" placeholder="e.g. Administration, IT, Medical"></label>
             <label><span>Employment type</span><select name="employment_type"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Temporary</option><option>Internship</option></select></label>
+            <label><span>Salary / pay range (optional)</span><input name="salary_range" maxlength="100" placeholder="e.g. Rs. 35,000–50,000 per month"></label>
+            <label><span>Qualification required (optional)</span><input name="qualification" maxlength="240" placeholder="e.g. Matric, Intermediate, Bachelor"></label>
+            <label><span>Experience required (optional)</span><input name="experience_required" maxlength="160" placeholder="e.g. Fresh / 1–2 years"></label>
+            <label><span>Work arrangement</span><select name="work_mode"><option value="on-site">On-site</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option></select></label>
             <label><span>Job description and requirements</span><textarea name="description" rows="4" maxlength="5000" required placeholder="Responsibilities, qualifications and experience required"></textarea></label>
             <label><span>Job location</span><input name="location" maxlength="180" required placeholder="Town, district and province"></label>
             <label><span>Contact phone</span><input name="contact_phone" type="tel" maxlength="30" required placeholder="Institution contact number"></label>
