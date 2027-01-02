@@ -255,3 +255,12 @@ button[type="submit"]:disabled { opacity: .65; cursor: wait; }
   .hero { min-height:210px; }
   .auth-card { margin:14px auto 24px; }
 }
+
+
+/* Compact native-app opening screen and page navigation foundation */
+.topbar { min-height:68px; }
+.brand small { display:none; }
+.hero { display:none !important; }
+.dashboard-heading .pilot-chip { display:none !important; }
+main { margin-top:12px; }
+.screen-page { min-height:calc(100vh - 150px); }
