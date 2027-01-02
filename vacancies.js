@@ -10,7 +10,12 @@
 
   const institutionLabels = {
     school: "School", college: "College",
-    university: "University", hospital: "Hospital"
+    university: "University", hospital: "Hospital / Clinic",
+    retail: "Shop / Mart / Supermarket", restaurant: "Restaurant / Hotel",
+    bank: "Bank / Financial Institution", ngo: "NGO / Development Organisation",
+    factory: "Factory / Manufacturing", construction: "Construction / Engineering",
+    transport: "Transport / Logistics", "real-estate": "Real Estate Agency",
+    it: "IT / Technology Company", office: "Private / Government Office", other: "Other employer"
   };
   const el = (tag, cls, value) => {
     const n = document.createElement(tag);
@@ -25,8 +30,11 @@
     card.append(
       el("h3", "", item.job_title),
       el("p", "vacancy-meta", item.institution_name + " · " + (institutionLabels[item.institution_type] || item.institution_type)),
-      el("p", "vacancy-meta", [item.location, item.department, item.employment_type].filter(Boolean).join(" · ")),
+      el("p", "vacancy-meta", [item.location, item.department, item.employment_type, item.work_mode].filter(Boolean).join(" · ")),
       el("p", "vacancy-description", item.description),
+      item.salary_range ? el("p", "vacancy-meta", "Pay: " + item.salary_range) : null,
+      item.qualification ? el("p", "vacancy-meta", "Qualification: " + item.qualification) : null,
+      item.experience_required ? el("p", "vacancy-meta", "Experience: " + item.experience_required) : null,
       el("p", "vacancy-meta", "Contact: " + item.contact_phone)
     );
     if (item.contact_email) {
@@ -109,6 +117,10 @@
         job_title:String(values.job_title).trim(),
         department:String(values.department || "").trim() || null,
         employment_type:values.employment_type,
+        salary_range:String(values.salary_range || "").trim() || null,
+        qualification:String(values.qualification || "").trim() || null,
+        experience_required:String(values.experience_required || "").trim() || null,
+        work_mode:values.work_mode || "on-site",
         description:String(values.description).trim(),
         location:String(values.location).trim(),
         contact_phone:String(values.contact_phone).trim(),
